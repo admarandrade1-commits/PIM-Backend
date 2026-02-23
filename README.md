@@ -2,6 +2,26 @@
 
 Backend REST para gestión de información de productos (PIM) multi-proveedor, con soporte multiidioma, importación CSV y árbol de categorías jerárquico.
 
+## Rebuild rápido (aplicar cambios)
+
+```bash
+docker compose up -d --build
+```
+
+Para un servicio concreto (ej. solo la API):
+```bash
+docker compose up -d --build api
+```
+
+## Reimportar base de datos (init + seed)
+
+Los SQLs se ejecutan al arrancar postgres con el volumen vacío. Para forzar una reimportación limpia:
+```bash
+docker compose down -v && docker compose up -d
+```
+
+> `-v` elimina el volumen `pgdata`, por lo que postgres ejecutará `init.sql` y `seed.sql` al volver a arrancar.
+
 ## Arquitectura
 
 ```
@@ -50,6 +70,17 @@ Servicios disponibles:
 > ```bash
 > docker run --rm php:8.4-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
 > ```
+
+```bash
+# 3. Levantar servicios
+docker compose up -d
+
+# 4. Servicios disponibles:
+#    API     → http://localhost:3001
+#    pgAdmin → http://localhost:5050
+```
+
+> Las tablas y el seed se crean automáticamente la primera vez que arranca PostgreSQL via `server/db/init.sql` y `server/db/seed.sql`.
 
 ## Variables de entorno
 

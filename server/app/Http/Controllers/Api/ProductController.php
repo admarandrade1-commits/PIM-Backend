@@ -25,7 +25,55 @@ class ProductController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $products = $this->productService->list($request->query());
+        $query = Product::with([
+            'translations',
+            'brand',
+            'variants.supplierOffers.supplier',
+            'categories.translations',
+            'media' => fn($q) => $q->wherePivot('is_cover', true)
+                                   ->orderBy('product_media.sort_order'),
+        ]);
+
+        if ($search = $request->query('search')) {
+            $query->where(function ($q) use ($search): void {
+                $q->whereHas(
+                    'translations',
+                    fn($t) => $t->where('name', 'ILIKE', "%{$search}%")
+                )->orWhereHas(
+                    'variants',
+                    fn($v) => $v->where('sku', 'ILIKE', "%{$search}%")
+                               ->orWhere('barcode', 'ILIKE', "%{$search}%")
+                );
+            });
+        }
+
+        if ($brand = $request->query('brand')) {
+            $query->whereHas(
+                'brand',
+                fn($q) => $q->where('slug', $brand)
+            );
+        }
+
+        if ($category = $request->query('category')) {
+            $query->whereHas(
+                'categories.translations',
+                fn($q) => $q->where('slug', $category)
+            );
+        }
+
+        if ($supplier = $request->query('supplier')) {
+            $query->whereHas(
+                'variants.supplierOffers.supplier',
+                fn($q) => $q->where('code', $supplier)
+            );
+        }
+
+        if ($status = $request->query('status')) {
+            $query->where('status', $status);
+        }
+
+        $products = $query->orderBy('id')->get();
+
         return ProductResource::collection($products);
     }
 
@@ -37,9 +85,112 @@ class ProductController extends Controller
 
     public function update(UpdateProductRequest $request, string $id): ProductResource|JsonResponse
     {
-        $product = $this->productService->findOrFail((int) $id);
-        $updated = $this->productService->update($product, $request->validated());
-        return new ProductResource($updated);
+        $product = Product::find((int) $id);
+
+        if (!$product) {
+            return response()->json(['error' => 'Product not found'], 404);
+        }
+
+        $data = $request->all();
+        $fillable = [];
+
+        if (isset($data['status'])) {
+            $fillable['status'] = $data['status'];
+        }
+
+        if (isset($data['pricing_mode'])) {
+            $fillable['pricing_mode'] = $data['pricing_mode'];
+        }
+
+        if (isset($data['attributes']) && \is_array($data['attributes'])) {
+            /** @var array $currentAttributes */
+            $currentAttributes = $product->attributes ?? [];
+            $fillable['attributes'] = [...$currentAttributes, ...$data['attributes']];
+        }
+
+        if (!empty($fillable)) {
+            $product->update($fillable);
+        }
+
+        // Actualizar traducciones
+        if (isset($data['descriptions']) && \is_array($data['descriptions'])) {
+            foreach ($data['descriptions'] as $locale => $desc) {
+                if (!\in_array($locale, ['es', 'en', 'fr'], true)) {
+                    continue;
+                }
+                /** @var ProductTranslation|null $existing */
+                $existing = ProductTranslation::where('product_id', $product->id)
+                    ->where('locale', $locale)
+                    ->first();
+
+                if ($existing) {
+                    $translationUpdate = [];
+                    if (isset($desc['title'])) {
+                        $translationUpdate['name'] = $desc['title'];
+                    }
+                    if (isset($desc['description'])) {
+                        $translationUpdate['description'] = $desc['description'];
+                    }
+                    if (!empty($translationUpdate)) {
+                        // Usamos el query builder para evitar el problema de clave primaria compuesta
+                        ProductTranslation::where('product_id', $product->id)
+                            ->where('locale', $locale)
+                            ->update($translationUpdate);
+                    }
+                } else {
+                    $name = $desc['title'] ?? '';
+                    ProductTranslation::create([
+                        'product_id'  => $product->id,
+                        'locale'      => $locale,
+                        'name'        => $name,
+                        'slug'        => Str::slug($name) . '-' . $product->id . '-' . $locale,
+                        'description' => $desc['description'] ?? null,
+                    ]);
+                }
+            }
+        }
+
+        // Actualizar ganador manual
+        if (
+            isset($data['pricing_mode']) && $data['pricing_mode'] === 'manual'
+            && isset($data['winner_supplier_name'])
+        ) {
+            $variant = $product->variants()->first();
+            if ($variant) {
+                SupplierOffer::where('variant_id', $variant->id)
+                    ->update(['is_winner' => false]);
+
+                SupplierOffer::where('variant_id', $variant->id)
+                    ->whereHas('supplier', fn($q) => $q->where('name', $data['winner_supplier_name']))
+                    ->first()?->update(['is_winner' => true]);
+            }
+        }
+
+        // Actualizar cost_price / sale_price en el SupplierOffer ganador
+        if (isset($data['cost_price']) || isset($data['sale_price'])) {
+            $variant = $product->variants()->first();
+            if ($variant) {
+                $winnerOffer = $variant->supplierOffers()->where('is_winner', true)->first();
+                if ($winnerOffer) {
+                    if (isset($data['cost_price'])) {
+                        $winnerOffer->update(['cost' => $data['cost_price']]);
+                    }
+                    if (isset($data['sale_price'])) {
+                        $winnerOffer->update(['price' => $data['sale_price']]);
+                    }
+                }
+            }
+        }
+
+        $product->load([
+            'translations',
+            'brand',
+            'variants.supplierOffers.supplier',
+            'categories.translations',
+            'media',
+        ]);
+
+        return new ProductResource($product);
     }
 
     public function priceHistory(string $id): JsonResponse
@@ -63,8 +214,64 @@ class ProductController extends Controller
 
     public function uploadMedia(UploadMediaRequest $request, string $id): JsonResponse
     {
-        $product  = $this->productService->findOrFail((int) $id);
-        $uploaded = $this->mediaService->uploadForProduct($product, $request->file('images'));
+        $product = Product::find((int) $id);
+
+        if (!$product) {
+            return response()->json(['error' => 'Product not found'], 404);
+        }
+
+        $request->validate([
+            'images'   => 'required|array|min:1|max:10',
+            'images.*' => 'required|file|mimes:jpeg,jpg,png,webp,gif|max:5120',
+        ]);
+
+        $uploaded = [];
+
+        foreach ($request->file('images') as $file) {
+            $productDir = public_path("uploads/images/{$id}");
+
+            if (!\is_dir($productDir)) {
+                mkdir($productDir, 0755, true);
+            }
+
+            $originalName = $file->getClientOriginalName();
+            $uniqueName   = uniqid() . '_' . $originalName;
+
+            $file->move($productDir, $uniqueName);
+
+            $fullPath  = $productDir . '/' . $uniqueName;
+            $imageSize = @getimagesize($fullPath);
+            $width     = $imageSize ? $imageSize[0] : null;
+            $height    = $imageSize ? $imageSize[1] : null;
+
+            $media = Media::create([
+                'type'      => 'image',
+                'file_name' => $originalName,
+                'mime_type' => $file->getClientMimeType(),
+                'file_size' => filesize($fullPath),
+                'url'       => "/uploads/images/{$id}/{$uniqueName}",
+                'width'     => $width,
+                'height'    => $height,
+            ]);
+
+            $maxSort = DB::table('product_media')
+                ->where('product_id', $product->id)
+                ->max('sort_order') ?? -1;
+
+            $product->media()->attach($media->id, [
+                'is_cover'   => false,
+                'sort_order' => $maxSort + 1,
+            ]);
+
+            $uploaded[] = [
+                'id'        => $media->id,
+                'url'       => rtrim(config('app.url'), '/') . '/' . ltrim($media->url, '/'),
+                'fileName'  => $media->file_name,
+                'isCover'   => false,
+                'sortOrder' => $maxSort + 1,
+            ];
+        }
+
         return response()->json(['media' => $uploaded], 201);
     }
 }

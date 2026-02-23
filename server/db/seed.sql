@@ -113,7 +113,7 @@ INSERT INTO suppliers (id, code, name, api_type, reliability, is_active) VALUES
 
 -- ============================================================
 -- 5. PRODUCTS  (20 productos)
--- Mapeo de estado: activo→active, inactivo→archived, borrador→draft, descatalogado→archived
+-- Mapeo de estado: activo→active, inactivo→inactive, borrador→draft, descatalogado→inactive
 -- pricing_mode='auto' en todos (winner determinado por is_winner en supplier_offers)
 -- attributes extrae specs relevantes del JSONB original
 -- ============================================================
@@ -149,10 +149,10 @@ INSERT INTO products (id, brand_id, sku, attributes, pricing_mode, status) VALUE
    '{"ram":"12gb","storage":"256gb","processor":"Snapdragon 8 Gen 2","screen_size":"14.6","battery":"11200mAh"}',
    'auto', 'active'),
 
-  -- 6: HP Spectre x360 14" — inactivo → archived
+  -- 6: HP Spectre x360 14" — inactivo → inactive
   (6,  4,  'HP-SPECTRE-X360-14',
    '{"ram":"16gb","storage":"1tb","processor":"Intel Core i7-1355U","screen_size":"13.5","battery":"66Wh"}',
-   'auto', 'archived'),
+   'auto', 'inactive'),
 
   -- 7: Google Pixel 8 Pro 256GB Obsidiana
   (7,  5,  'PIXEL-8-PRO',
@@ -560,7 +560,7 @@ INSERT INTO variants (id, product_id, sku, barcode, options, attributes, weight_
   (5,  5,  'SM-TAB-S9U-256',     '8806095073149', NULL,
    '{"storage":"256gb"}', 730, 0, 'active'),
 
-  -- 6: HP Spectre x360 14" (archived)
+  -- 6: HP Spectre x360 14" (inactive)
   (6,  6,  'HP-SPECTRE-X360-14', '196548723844',  NULL,
    '{"storage":"1tb"}', 1360, 0, 'inactive'),
 
