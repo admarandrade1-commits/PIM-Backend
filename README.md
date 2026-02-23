@@ -328,7 +328,7 @@ docker cp server/app/Services/Import/ImportService.php \
 ## Dominio de negocio
 
 - **`pricing_mode`**: `auto` (el worker elige el proveedor ganador por score) | `manual` (admin elige explícitamente)
-- **`products.status`**: `draft` | `active` | `archived`
+- **`products.status`**: `draft` | `active` | `inactive`
 - **Ganador manual**: `is_winner=true` en `supplier_offers` + `pricing_mode='manual'` en `products`
 - **Locales soportados**: `es` (español), `en` (inglés), `fr` (francés)
 

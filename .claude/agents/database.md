@@ -36,13 +36,13 @@ CREATE TABLE products (
     brand_id     INTEGER REFERENCES brands(id) ON DELETE SET NULL,
     attributes   JSONB NOT NULL DEFAULT '{}',    -- specs del producto (RAM, color, etc.)
     pricing_mode VARCHAR(10) NOT NULL DEFAULT 'auto' CHECK (pricing_mode IN ('auto','manual')),
-    status       VARCHAR(10) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','archived')),
+    status       VARCHAR(10) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','inactive')),
     created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
 - **`pricing_mode`**: 'auto' (worker elige winner) | 'manual' (admin elige winner)
-- **`status`**: 'draft' | 'active' | 'archived' (no hay ENUM)
+- **`status`**: 'draft' | 'active' | 'inactive' (no hay ENUM)
 
 ### `product_translations` — ⚠️ PK COMPUESTA
 ```sql

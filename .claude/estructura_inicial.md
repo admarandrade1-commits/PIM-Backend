@@ -86,7 +86,7 @@ Tabla de configuración. Define qué atributos existen y cómo se comportan. No 
 | sku | VARCHAR(100) UNIQUE | Nullable, código de modelo base |
 | attributes | JSONB | Default '{}'. Filtros: `{"material":"mesh","sport":"running"}` |
 | pricing_mode | VARCHAR(10) NOT NULL | Default 'auto'. 'auto' = worker decide winner, 'manual' = tú decides |
-| status | VARCHAR(20) NOT NULL | Default 'draft'. 'draft', 'active', 'archived' |
+| status | VARCHAR(20) NOT NULL | Default 'draft'. 'draft', 'active', 'inactive' |
 | created_at | TIMESTAMPTZ | Default NOW() |
 | updated_at | TIMESTAMPTZ | Default NOW() |
 
