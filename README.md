@@ -20,6 +20,7 @@ Client
 | PHP | 8.2 | Runtime |
 | Laravel | 10 | Framework |
 | PostgreSQL | 16 | Base de datos (ltree + JSONB) |
+| pgAdmin 4 | latest | UI para gestionar la BD — `http://localhost:5050` |
 | Docker | Compose v2 | Containerización |
 | Scribe | 4.38 | Documentación API |
 | Laravel Sanctum | 3.3 | Autenticación (preparado) |
@@ -55,37 +56,44 @@ DB_PASSWORD=mi_password_seguro
 # 3. Levantar servicios
 docker compose up -d
 
-# 4. La API estará disponible en http://localhost:3001
+# 4. Servicios disponibles:
+#    API     → http://localhost:3001
+#    pgAdmin → http://localhost:5050
 ```
 
 > Las tablas y el seed se crean automáticamente la primera vez que arranca PostgreSQL via `server/db/init.sql` y `server/db/seed.sql`.
 
 ## Variables de entorno
 
-El proyecto usa **dos** archivos `.env` con propósitos distintos:
-
-### `.env` (raíz del proyecto) — leído por `docker-compose.yml`
-
-Copiar desde `.env.example`:
-
 ```bash
-cp .env.example .env
+cp .env.example .env   # luego editar APP_KEY y DB_PASSWORD
 ```
 
-| Variable | Descripción | Ejemplo |
-|----------|------------|---------|
-| `APP_KEY` | Clave secreta de Laravel (32 bytes en base64) | `base64:abc123...` |
-| `DB_PASSWORD` | Contraseña compartida entre PostgreSQL y la API | `mi_password_seguro` |
+| Variable | Descripción |
+|----------|------------|
+| `APP_KEY` | Clave secreta de Laravel |
+| `DB_PASSWORD` | Contraseña de PostgreSQL |
+| `PGADMIN_EMAIL` | Email de acceso a pgAdmin |
+| `PGADMIN_PASSWORD` | Contraseña de pgAdmin |
 
-### `server/.env` — leído por Laravel directamente (sin Docker)
+### pgAdmin — `http://localhost:5050`
 
-Solo necesario si ejecutas artisan fuera del contenedor. Copiar desde `server/.env.example`:
+Login con `PGADMIN_EMAIL` / `PGADMIN_PASSWORD` definidos en `.env`.
 
-```bash
-cp server/.env.example server/.env
-```
+**Registrar el servidor** (solo la primera vez): **Add New Server**
 
-En uso normal con Docker **no hace falta** — `docker-compose.yml` inyecta todas las variables.
+| Pestaña | Campo | Valor |
+|---------|-------|-------|
+| General | Name | `pimcommerce` |
+| Connection | Host | `postgres` |
+| Connection | Port | `5432` |
+| Connection | Database | `pimcommerce` |
+| Connection | Username | `pim` |
+| Connection | Password | valor de `DB_PASSWORD` |
+
+Activar **Save password** → **Save**.
+
+> Backups: el directorio local `backups/` está montado en `/backups` dentro del contenedor. Usar **Tools → Backup** apuntando a `/backups`.
 
 ## Endpoints API
 

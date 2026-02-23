@@ -8,7 +8,6 @@ services:
       POSTGRES_USER: pim
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - pgdata:/var/lib/postgresql/data
       - ./server/db/init.sql:/docker-entrypoint-initdb.d/01_init.sql
       - ./server/db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
     healthcheck:
@@ -44,5 +43,17 @@ services:
     volumes:
       - ./uploads:/app/public/uploads
 
-volumes:
-  pgdata:
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin4_container
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    volumes: 
+      - ./backups:/backups
