@@ -1,0 +1,16 @@
+# Secrets — nunca commitear
+.env
+
+# Imágenes subidas por usuarios
+uploads/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
