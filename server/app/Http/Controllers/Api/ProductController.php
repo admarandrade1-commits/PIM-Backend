@@ -8,13 +8,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Media\UploadMediaRequest;
 use App\Http\Requests\Product\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
+use App\Models\Media;
 use App\Models\PriceHistory;
+use App\Models\Product;
+use App\Models\ProductTranslation;
+use App\Models\SupplierOffer;
 use App\Services\Media\MediaService;
 use App\Services\Product\ProductService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -227,6 +233,13 @@ class ProductController extends Controller
 
         $uploaded = [];
 
+        $existingCount = DB::table('product_media')
+            ->where('product_id', $product->id)
+            ->count();
+
+        $isFirstBatch = $existingCount === 0;
+        $batchIndex   = 0;
+
         foreach ($request->file('images') as $file) {
             $productDir = public_path("uploads/images/{$id}");
 
@@ -258,8 +271,10 @@ class ProductController extends Controller
                 ->where('product_id', $product->id)
                 ->max('sort_order') ?? -1;
 
+            $isCover = $isFirstBatch && $batchIndex === 0;
+
             $product->media()->attach($media->id, [
-                'is_cover'   => false,
+                'is_cover'   => $isCover,
                 'sort_order' => $maxSort + 1,
             ]);
 
@@ -267,11 +282,54 @@ class ProductController extends Controller
                 'id'        => $media->id,
                 'url'       => rtrim(config('app.url'), '/') . '/' . ltrim($media->url, '/'),
                 'fileName'  => $media->file_name,
-                'isCover'   => false,
+                'isCover'   => $isCover,
                 'sortOrder' => $maxSort + 1,
             ];
+
+            $batchIndex++;
         }
 
         return response()->json(['media' => $uploaded], 201);
+    }
+
+    public function setCover(string $id, string $mediaId): JsonResponse
+    {
+        $product = Product::find((int) $id);
+
+        if (!$product) {
+            return response()->json(['error' => 'Product not found'], 404);
+        }
+
+        $pivotExists = DB::table('product_media')
+            ->where('product_id', $product->id)
+            ->where('media_id', (int) $mediaId)
+            ->exists();
+
+        if (!$pivotExists) {
+            return response()->json(['error' => 'Media not found for this product'], 404);
+        }
+
+        DB::transaction(function () use ($product, $mediaId): void {
+            DB::table('product_media')
+                ->where('product_id', $product->id)
+                ->update(['is_cover' => false]);
+
+            DB::table('product_media')
+                ->where('product_id', $product->id)
+                ->where('media_id', (int) $mediaId)
+                ->update(['is_cover' => true]);
+        });
+
+        $product->load('media');
+
+        $media = $product->media->map(fn($m) => [
+            'id'        => $m->id,
+            'url'       => rtrim(config('app.url'), '/') . '/' . ltrim($m->url, '/'),
+            'fileName'  => $m->file_name,
+            'isCover'   => (bool) $m->pivot->is_cover,
+            'sortOrder' => (int) $m->pivot->sort_order,
+        ])->values()->toArray();
+
+        return response()->json(['media' => $media]);
     }
 }

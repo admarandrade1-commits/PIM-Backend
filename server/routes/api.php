@@ -21,6 +21,7 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/suppliers', [SupplierController::class, 'index']);
 
 Route::post('/products/{id}/media', [ProductController::class, 'uploadMedia']);
+Route::patch('/products/{id}/media/{mediaId}/cover', [ProductController::class, 'setCover']);
 Route::get('/products/{id}/price-history', [ProductController::class, 'priceHistory']);
 
 Route::post('/imports/products/upload', [ImportController::class, 'uploadCsv']);
