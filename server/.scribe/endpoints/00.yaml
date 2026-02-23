@@ -1,0 +1,558 @@
+name: Endpoints
+description: ''
+endpoints:
+  -
+    httpMethods:
+      - GET
+    uri: api/products
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '[{"id":"1","sku":"SM-S928B-256-BK","ean":"8806095373287","name":"Samsung Galaxy S24 Ultra EDITADO","brand":"Samsung","category":"Smartphones","thumbnail":"\/uploads\/images\/1\/6998281d41eb3_Captura desde 2026-02-20 07-34-53.png","mainSupplier":"Ingram","costPrice":1089,"salePrice":1399,"stock":145,"stockLevel":"high","isActive":true,"hasCompetitorLowerPrice":false,"weight":0.23,"supplierPricing":[{"supplier":"TechData","cost":1095,"price":null,"stock":89,"deliveryDays":2,"isWinner":false,"score":4.55},{"supplier":"VIP","cost":1092,"price":null,"stock":34,"deliveryDays":3,"isWinner":false,"score":2.6},{"supplier":"Ingram","cost":1089,"price":1399,"stock":145,"deliveryDays":1,"isWinner":true,"score":9.6}],"specs":{"ram":"12gb","battery":"5000mAh","storage":"256gb","processor":"Snapdragon 8 Gen 3","screen_size":"6.8"},"descriptions":{"fr":{"title":"Samsung Galaxy S24 Ultra","description":"Le smartphone le plus puissant de Samsung avec S Pen int\u00e9gr\u00e9 et cam\u00e9ra 200MP."},"en":{"title":"Samsung Galaxy S24 Ultra","description":"Samsung''s most powerful smartphone with integrated S Pen and 200MP camera."},"es":{"title":"Samsung Galaxy S24 Ultra EDITADO","description":"Descripcion editada desde API"}},"pricingMode":"auto","media":[{"id":2,"url":"\/uploads\/images\/1\/6998281d41eb3_Captura desde 2026-02-20 07-34-53.png","fileName":"Captura desde 2026-02-20 07-34-53.png","isCover":false,"sortOrder":0},{"id":3,"url":"\/uploads\/images\/1\/699828c2d0d22_tv-tenna.gif","fileName":"tv-tenna.gif","isCover":false,"sortOrder":1}]},{"id":"2","sku":"IPHONE15PRO-256-TI","ean":"194253401834","name":"iPhone 15 Pro","brand":"Apple","category":"Smartphones","thumbnail":"\/uploads\/images\/2\/699828cfcb8a7_tv-tenna.gif","mainSupplier":"TechData","costPrice":1149,"salePrice":1319,"stock":67,"stockLevel":"high","isActive":true,"hasCompetitorLowerPrice":true,"weight":0.19,"supplierPricing":[{"supplier":"Ingram","cost":1145,"price":null,"stock":45,"deliveryDays":2,"isWinner":false,"score":4.8},{"supplier":"TechData","cost":1149,"price":1319,"stock":67,"deliveryDays":1,"isWinner":true,"score":9.1},{"supplier":"VIP","cost":1142,"price":null,"stock":12,"deliveryDays":4,"isWinner":false,"score":1.95}],"specs":{"ram":"8gb","battery":"3274mAh","storage":"256gb","material":"titanium","processor":"A17 Pro","screen_size":"6.1"},"descriptions":{"es":{"title":"iPhone 15 Pro","description":"Dise\u00f1o de titanio, chip A17 Pro y el sistema de c\u00e1maras m\u00e1s avanzado de iPhone."},"en":{"title":"iPhone 15 Pro","description":"Titanium design, A17 Pro chip and iPhone''s most advanced camera system."},"fr":{"title":"iPhone 15 Pro","description":"Design en titane, puce A17 Pro et le syst\u00e8me de cam\u00e9ras le plus avanc\u00e9 d''iPhone."}},"pricingMode":"auto","media":[{"id":4,"url":"\/uploads\/images\/2\/699828cfcb8a7_tv-tenna.gif","fileName":"tv-tenna.gif","isCover":false,"sortOrder":0}]},{"id":"3","sku":"LNV-TP-X1C-G11","ean":"196802389544","name":"ThinkPad X1 Carbon Gen 11","brand":"Lenovo","category":"Port\u00e1tiles","thumbnail":null,"mainSupplier":"Ingram","costPrice":1589,"salePrice":1899,"stock":23,"stockLevel":"medium","isActive":true,"hasCompetitorLowerPrice":false,"weight":1.12,"supplierPricing":[{"supplier":"Ingram","cost":1589,"price":1899,"stock":23,"deliveryDays":2,"isWinner":true,"score":4.8},{"supplier":"TechData","cost":1599,"price":null,"stock":15,"deliveryDays":3,"isWinner":false,"score":3.033},{"supplier":"VIP","cost":1595,"price":null,"stock":8,"deliveryDays":5,"isWinner":false,"score":1.56}],"specs":{"ram":"16gb","battery":"57Wh","storage":"512gb","material":"carbon","processor":"Intel Core i7-1365U","screen_size":"14"},"descriptions":{"es":{"title":"ThinkPad X1 Carbon Gen 11","description":"Ultrabook empresarial premium con pantalla OLED y hasta 15 horas de bater\u00eda."},"en":{"title":"ThinkPad X1 Carbon Gen 11","description":"Premium business ultrabook with OLED display and up to 15 hours battery."},"fr":{"title":"ThinkPad X1 Carbon Gen 11","description":"Ultrabook professionnel premium avec \u00e9cran OLED et jusqu''\u00e0 15h d''autonomie."}},"pricingMode":"auto","media":[]},{"id":"4","sku":"IPAD-PRO-12-M2-256","ean":"194253265511","name":"iPad Pro 12.9\" M2","brand":"Apple","category":"Tablets","thumbnail":null,"mainSupplier":"VIP","costPrice":1199,"salePrice":1449,"stock":8,"stockLevel":"low","isActive":true,"hasCompetitorLowerPrice":true,"weight":0.68,"supplierPricing":[{"supplier":"Ingram","cost":1195,"price":null,"stock":12,"deliveryDays":2,"isWinner":false,"score":4.8},{"supplier":"TechData","cost":1205,"price":null,"stock":5,"deliveryDays":3,"isWinner":false,"score":3.033},{"supplier":"VIP","cost":1199,"price":1449,"stock":8,"deliveryDays":1,"isWinner":true,"score":7.8}],"specs":{"ram":"8gb","battery":"40.88Wh","storage":"256gb","processor":"Apple M2","screen_size":"12.9"},"descriptions":{"es":{"title":"iPad Pro 12.9\" M2","description":"La tablet m\u00e1s potente de Apple con chip M2 y pantalla Liquid Retina XDR."},"en":{"title":"iPad Pro 12.9\" M2","description":"Apple''s most powerful tablet with M2 chip and Liquid Retina XDR display."},"fr":{"title":"iPad Pro 12.9\" M2","description":"La tablette la plus puissante d''Apple avec puce M2 et \u00e9cran Liquid Retina XDR."}},"pricingMode":"auto","media":[]},{"id":"5","sku":"SM-TAB-S9U-256","ean":"8806095073149","name":"Galaxy Tab S9 Ultra","brand":"Samsung","category":"Tablets","thumbnail":null,"mainSupplier":"TechData","costPrice":1099,"salePrice":1299,"stock":34,"stockLevel":"medium","isActive":true,"hasCompetitorLowerPrice":false,"weight":0.73,"supplierPricing":[{"supplier":"Ingram","cost":1105,"price":null,"stock":22,"deliveryDays":2,"isWinner":false,"score":4.8},{"supplier":"VIP","cost":1110,"price":null,"stock":15,"deliveryDays":3,"isWinner":false,"score":2.6},{"supplier":"TechData","cost":1099,"price":1299,"stock":34,"deliveryDays":1,"isWinner":true,"score":9.1}],"specs":{"ram":"12gb","battery":"11200mAh","storage":"256gb","processor":"Snapdragon 8 Gen 2","screen_size":"14.6"},"descriptions":{"en":{"title":"Galaxy Tab S9 Ultra","description":"Premium Android tablet with giant 14.6\" display and S Pen included."},"fr":{"title":"Galaxy Tab S9 Ultra","description":"Tablette Android premium avec \u00e9cran g\u00e9ant de 14.6\" et S Pen inclus."},"es":{"title":"Galaxy Tab S9 Ultra","description":"Tablet Android premium con pantalla gigante de 14.6\" y S Pen incluido."}},"pricingMode":"manual","media":[]},{"id":"6","sku":"HP-SPECTRE-X360-14","ean":"196548723844","name":"HP Spectre x360 14\"","brand":"HP","category":"Port\u00e1tiles","thumbnail":null,"mainSupplier":"Ingram","costPrice":1349,"salePrice":1599,"stock":0,"stockLevel":"none","isActive":false,"hasCompetitorLowerPrice":false,"weight":1.36,"supplierPricing":[{"supplier":"Ingram","cost":1349,"price":1599,"stock":0,"deliveryDays":7,"isWinner":true,"score":1.371},{"supplier":"TechData","cost":1355,"price":null,"stock":0,"deliveryDays":10,"isWinner":false,"score":0.91},{"supplier":"VIP","cost":1360,"price":null,"stock":0,"deliveryDays":14,"isWinner":false,"score":0.557}],"specs":{"ram":"16gb","battery":"66Wh","storage":"1tb","processor":"Intel Core i7-1355U","screen_size":"13.5"},"descriptions":{"es":{"title":"HP Spectre x360 14\"","description":"Convertible premium con dise\u00f1o joya y pantalla OLED t\u00e1ctil."},"en":{"title":"HP Spectre x360 14\"","description":"Premium convertible with gem-cut design and OLED touchscreen."},"fr":{"title":"HP Spectre x360 14\"","description":"Convertible premium au design bijou et \u00e9cran tactile OLED."}},"pricingMode":"auto","media":[]},{"id":"7","sku":"PIXEL-8-PRO-256","ean":"840244702014","name":"Google Pixel 8 Pro","brand":"Google","category":"Smartphones","thumbnail":null,"mainSupplier":"VIP","costPrice":899,"salePrice":1099,"stock":56,"stockLevel":"high","isActive":true,"hasCompetitorLowerPrice":false,"weight":0.21,"supplierPricing":[{"supplier":"Ingram","cost":905,"price":null,"stock":33,"deliveryDays":2,"isWinner":false,"score":4.8},{"supplier":"TechData","cost":910,"price":null,"stock":28,"deliveryDays":2,"isWinner":false,"score":4.55},{"supplier":"VIP","cost":899,"price":1099,"stock":56,"deliveryDays":1,"isWinner":true,"score":7.8}],"specs":{"ram":"12gb","battery":"5050mAh","storage":"256gb","processor":"Google Tensor G3","screen_size":"6.7"},"descriptions":{"es":{"title":"Google Pixel 8 Pro","description":"El mejor tel\u00e9fono de Google con IA avanzada y 7 a\u00f1os de actualizaciones."},"en":{"title":"Google Pixel 8 Pro","description":"Google''s best phone with advanced AI and 7 years of updates."},"fr":{"title":"Google Pixel 8 Pro","description":"Le meilleur t\u00e9l\u00e9phone de Google avec IA avanc\u00e9e et 7 ans de mises \u00e0 jour."}},"pricingMode":"auto","media":[]},{"id":"8","sku":"DELL-XPS-15-9530","ean":"884116446729","name":"Dell XPS 15 9530","brand":"Dell","category":"Port\u00e1tiles","thumbnail":null,"mainSupplier":"TechData","costPrice":1799,"salePrice":2199,"stock":12,"stockLevel":"medium","isActive":true,"hasCompetitorLowerPrice":true,"weight":1.86,"supplierPricing":[{"supplier":"Ingram","cost":1785,"price":null,"stock":8,"deliveryDays":3,"isWinner":false,"score":3.2},{"supplier":"TechData","cost":1799,"price":2199,"stock":12,"deliveryDays":2,"isWinner":true,"score":4.55},{"supplier":"VIP","cost":1810,"price":null,"stock":5,"deliveryDays":4,"isWinner":false,"score":1.95}],"specs":{"gpu":"NVIDIA RTX 4060","ram":"32gb","storage":"1tb","processor":"Intel Core i7-13700H","screen_size":"15.6"},"descriptions":{"es":{"title":"Dell XPS 15 9530","description":"Laptop creator premium con gr\u00e1fica dedicada RTX 4060 y pantalla OLED."},"en":{"title":"Dell XPS 15 9530","description":"Premium creator laptop with dedicated RTX 4060 graphics and OLED display."},"fr":{"title":"Dell XPS 15 9530","description":"Laptop creator premium avec GPU RTX 4060 et \u00e9cran OLED."}},"pricingMode":"auto","media":[]},{"id":"9","sku":"XIAOMI-14-PRO-512","ean":"6941812739013","name":"Xiaomi 14 Pro","brand":"Xiaomi","category":"Smartphones","thumbnail":null,"mainSupplier":"Ingram","costPrice":799,"salePrice":999,"stock":89,"stockLevel":"high","isActive":true,"hasCompetitorLowerPrice":false,"weight":0.22,"supplierPricing":[{"supplier":"Ingram","cost":799,"price":999,"stock":89,"deliveryDays":1,"isWinner":true,"score":9.6},{"supplier":"TechData","cost":805,"price":null,"stock":45,"deliveryDays":2,"isWinner":false,"score":4.55},{"supplier":"VIP","cost":810,"price":null,"stock":67,"deliveryDays":2,"isWinner":false,"score":3.9}],"specs":{"ram":"12gb","battery":"4880mAh","storage":"512gb","processor":"Snapdragon 8 Gen 3","screen_size":"6.73"},"descriptions":{"es":{"title":"Xiaomi 14 Pro","description":"Flagship con c\u00e1mara Leica y carga ultrarr\u00e1pida de 120W."},"en":{"title":"Xiaomi 14 Pro","description":"Flagship with Leica camera and 120W ultra-fast charging."},"fr":{"title":"Xiaomi 14 Pro","description":"Flagship avec cam\u00e9ra Leica et charge ultra-rapide 120W."}},"pricingMode":"auto","media":[]},{"id":"10","sku":"ASUS-ROG-FLOW-Z13","ean":"195553558549","name":"ASUS ROG Flow Z13","brand":"ASUS","category":"Tablets","thumbnail":null,"mainSupplier":"VIP","costPrice":1499,"salePrice":1849,"stock":5,"stockLevel":"low","isActive":true,"hasCompetitorLowerPrice":false,"weight":1.18,"supplierPricing":[{"supplier":"Ingram","cost":1510,"price":null,"stock":3,"deliveryDays":4,"isWinner":false,"score":2.4},{"supplier":"TechData","cost":1505,"price":null,"stock":4,"deliveryDays":3,"isWinner":false,"score":3.033},{"supplier":"VIP","cost":1499,"price":1849,"stock":5,"deliveryDays":2,"isWinner":true,"score":3.9}],"specs":{"gpu":"NVIDIA RTX 4060","ram":"16gb","storage":"512gb","processor":"Intel Core i9-13900H","screen_size":"13.4"},"descriptions":{"es":{"title":"ASUS ROG Flow Z13","description":"Tablet gaming 2-en-1 con potencia de port\u00e1til y GPU externa opcional."},"en":{"title":"ASUS ROG Flow Z13","description":"2-in-1 gaming tablet with laptop power and optional external GPU."},"fr":{"title":"ASUS ROG Flow Z13","description":"Tablette gaming 2-en-1 avec puissance laptop et GPU externe optionnel."}},"pricingMode":"auto","media":[]},{"id":"11","sku":"ONEPLUS-12-256-GR","ean":"6921815622178","name":"OnePlus 12","brand":"OnePlus","category":"Smartphones","thumbnail":null,"mainSupplier":"TechData","costPrice":749,"salePrice":899,"stock":42,"stockLevel":"medium","isActive":true,"hasCompetitorLowerPrice":true,"weight":0.22,"supplierPricing":[{"supplier":"Ingram","cost":745,"price":null,"stock":28,"deliveryDays":2,"isWinner":false,"score":4.8},{"supplier":"TechData","cost":749,"price":899,"stock":42,"deliveryDays":1,"isWinner":true,"score":9.1},{"supplier":"VIP","cost":755,"price":null,"stock":35,"deliveryDays":2,"isWinner":false,"score":3.9}],"specs":{"ram":"12gb","battery":"5400mAh","storage":"256gb","processor":"Snapdragon 8 Gen 3","screen_size":"6.82"},"descriptions":{"es":{"title":"OnePlus 12","description":"Rendimiento flagship con carga de 100W y c\u00e1mara Hasselblad."},"en":{"title":"OnePlus 12","description":"Flagship performance with 100W charging and Hasselblad camera."},"fr":{"title":"OnePlus 12","description":"Performance flagship avec charge 100W et cam\u00e9ra Hasselblad."}},"pricingMode":"auto","media":[]},{"id":"12","sku":"MACBOOK-PRO-14-M3","ean":"194253943396","name":"MacBook Pro 14\" M3 Pro","brand":"Apple","category":"Port\u00e1tiles","thumbnail":null,"mainSupplier":"Ingram","costPrice":1899,"salePrice":2299,"stock":19,"stockLevel":"medium","isActive":true,"hasCompetitorLowerPrice":false,"weight":1.55,"supplierPricing":[{"supplier":"Ingram","cost":1899,"price":2299,"stock":19,"deliveryDays":1,"isWinner":true,"score":9.6},{"supplier":"TechData","cost":1915,"price":null,"stock":12,"deliveryDays":2,"isWinner":false,"score":4.55},{"supplier":"VIP","cost":1920,"price":null,"stock":8,"deliveryDays":3,"isWinner":false,"score":2.6}],"specs":{"ram":"18gb","battery":"72.4Wh","storage":"512gb","processor":"Apple M3 Pro","screen_size":"14.2"},"descriptions":{"es":{"title":"MacBook Pro 14\" M3 Pro","description":"Potencia pro con chip M3 Pro y hasta 17 horas de bater\u00eda."},"en":{"title":"MacBook Pro 14\" M3 Pro","description":"Pro power with M3 Pro chip and up to 17 hours of battery."},"fr":{"title":"MacBook Pro 14\" M3 Pro","description":"Puissance pro avec puce M3 Pro et jusqu''\u00e0 17h d''autonomie."}},"pricingMode":"auto","media":[]},{"id":"13","sku":"SM-FOLD5-512-BK","ean":"8806095193755","name":"Galaxy Z Fold5","brand":"Samsung","category":"Smartphones","thumbnail":null,"mainSupplier":"Ingram","costPrice":1599,"salePrice":1899,"stock":15,"stockLevel":"medium","isActive":true,"hasCompetitorLowerPrice":false,"weight":0.25,"supplierPricing":[{"supplier":"Ingram","cost":1599,"price":1899,"stock":15,"deliveryDays":2,"isWinner":true,"score":4.8},{"supplier":"TechData","cost":1610,"price":null,"stock":8,"deliveryDays":3,"isWinner":false,"score":3.033},{"supplier":"VIP","cost":1605,"price":null,"stock":6,"deliveryDays":3,"isWinner":false,"score":2.6}],"specs":{"ram":"12gb","battery":"4400mAh","storage":"512gb","processor":"Snapdragon 8 Gen 2","screen_size":"7.6"},"descriptions":{"es":{"title":"Galaxy Z Fold5","description":"El plegable m\u00e1s avanzado con S Pen compatible y Flex Mode."},"en":{"title":"Galaxy Z Fold5","description":"The most advanced foldable with S Pen support and Flex Mode."},"fr":{"title":"Galaxy Z Fold5","description":"Le pliable le plus avanc\u00e9 avec S Pen compatible et Flex Mode."}},"pricingMode":"auto","media":[]},{"id":"14","sku":"SURFACE-PRO-9-I7","ean":"889842929768","name":"Surface Pro 9","brand":"Microsoft","category":"Tablets","thumbnail":null,"mainSupplier":"TechData","costPrice":1449,"salePrice":1749,"stock":7,"stockLevel":"low","isActive":true,"hasCompetitorLowerPrice":true,"weight":0.88,"supplierPricing":[{"supplier":"Ingram","cost":1439,"price":null,"stock":5,"deliveryDays":3,"isWinner":false,"score":3.2},{"supplier":"TechData","cost":1449,"price":1749,"stock":7,"deliveryDays":2,"isWinner":true,"score":4.55},{"supplier":"VIP","cost":1455,"price":null,"stock":3,"deliveryDays":4,"isWinner":false,"score":1.95}],"specs":{"ram":"16gb","battery":"47.7Wh","storage":"256gb","processor":"Intel Core i7-1265U","screen_size":"13"},"descriptions":{"es":{"title":"Surface Pro 9","description":"La tablet que reemplaza tu port\u00e1til con Windows 11 y 5G opcional."},"en":{"title":"Surface Pro 9","description":"The tablet that replaces your laptop with Windows 11 and optional 5G."},"fr":{"title":"Surface Pro 9","description":"La tablette qui remplace votre laptop avec Windows 11 et 5G optionnel."}},"pricingMode":"auto","media":[]},{"id":"15","sku":"RAZER-BLADE-15-4080","ean":"810056140175","name":"Razer Blade 15","brand":"Razer","category":"Port\u00e1tiles","thumbnail":null,"mainSupplier":"VIP","costPrice":2899,"salePrice":3499,"stock":3,"stockLevel":"low","isActive":true,"hasCompetitorLowerPrice":false,"weight":2.01,"supplierPricing":[{"supplier":"Ingram","cost":2920,"price":null,"stock":2,"deliveryDays":5,"isWinner":false,"score":1.92},{"supplier":"TechData","cost":2910,"price":null,"stock":2,"deliveryDays":4,"isWinner":false,"score":2.275},{"supplier":"VIP","cost":2899,"price":3499,"stock":3,"deliveryDays":3,"isWinner":true,"score":2.6}],"specs":{"gpu":"NVIDIA RTX 4080","ram":"32gb","storage":"1tb","processor":"Intel Core i9-13950HX","screen_size":"15.6"},"descriptions":{"es":{"title":"Razer Blade 15","description":"Gaming laptop premium con chasis de aluminio unibody y 240Hz."},"en":{"title":"Razer Blade 15","description":"Premium gaming laptop with unibody aluminum chassis and 240Hz."},"fr":{"title":"Razer Blade 15","description":"Laptop gaming premium avec ch\u00e2ssis aluminium unibody et 240Hz."}},"pricingMode":"auto","media":[]},{"id":"16","sku":"SONY-XPERIA-1-V","ean":"4549292216936","name":"Sony Xperia 1 V","brand":"Sony","category":"Smartphones","thumbnail":null,"mainSupplier":"Ingram","costPrice":1199,"salePrice":1399,"stock":11,"stockLevel":"medium","isActive":true,"hasCompetitorLowerPrice":false,"weight":0.19,"supplierPricing":[{"supplier":"Ingram","cost":1199,"price":1399,"stock":11,"deliveryDays":2,"isWinner":true,"score":4.8},{"supplier":"TechData","cost":1210,"price":null,"stock":6,"deliveryDays":3,"isWinner":false,"score":3.033},{"supplier":"VIP","cost":1205,"price":null,"stock":4,"deliveryDays":4,"isWinner":false,"score":1.95}],"specs":{"ram":"12gb","battery":"5000mAh","storage":"256gb","processor":"Snapdragon 8 Gen 2","screen_size":"6.5"},"descriptions":{"es":{"title":"Sony Xperia 1 V","description":"El smartphone para creadores con pantalla 4K y tecnolog\u00eda Alpha."},"en":{"title":"Sony Xperia 1 V","description":"The smartphone for creators with 4K display and Alpha technology."},"fr":{"title":"Sony Xperia 1 V","description":"Le smartphone pour cr\u00e9ateurs avec \u00e9cran 4K et technologie Alpha."}},"pricingMode":"auto","media":[]},{"id":"17","sku":"HUAWEI-MATEPAD-PRO","ean":"6942103118739","name":"Huawei MatePad Pro 13.2\"","brand":"Huawei","category":"Tablets","thumbnail":null,"mainSupplier":"TechData","costPrice":899,"salePrice":1099,"stock":28,"stockLevel":"medium","isActive":true,"hasCompetitorLowerPrice":false,"weight":0.58,"supplierPricing":[{"supplier":"Ingram","cost":905,"price":null,"stock":18,"deliveryDays":3,"isWinner":false,"score":3.2},{"supplier":"TechData","cost":899,"price":1099,"stock":28,"deliveryDays":2,"isWinner":true,"score":4.55},{"supplier":"VIP","cost":910,"price":null,"stock":15,"deliveryDays":3,"isWinner":false,"score":2.6}],"specs":{"ram":"12gb","battery":"10100mAh","storage":"256gb","processor":"Kirin 9000s","screen_size":"13.2"},"descriptions":{"es":{"title":"Huawei MatePad Pro 13.2\"","description":"Tablet premium con pantalla OLED gigante y M-Pencil de 3\u00aa generaci\u00f3n."},"en":{"title":"Huawei MatePad Pro 13.2\"","description":"Premium tablet with giant OLED display and 3rd gen M-Pencil."},"fr":{"title":"Huawei MatePad Pro 13.2\"","description":"Tablette premium avec \u00e9cran OLED g\u00e9ant et M-Pencil 3\u00e8me g\u00e9n\u00e9ration."}},"pricingMode":"auto","media":[]},{"id":"18","sku":"ACER-SWIFT-GO-14","ean":"4711121558429","name":"Acer Swift Go 14","brand":"Acer","category":"Port\u00e1tiles","thumbnail":null,"mainSupplier":"Ingram","costPrice":749,"salePrice":899,"stock":45,"stockLevel":"medium","isActive":true,"hasCompetitorLowerPrice":true,"weight":1.25,"supplierPricing":[{"supplier":"Ingram","cost":749,"price":899,"stock":45,"deliveryDays":1,"isWinner":true,"score":9.6},{"supplier":"TechData","cost":755,"price":null,"stock":32,"deliveryDays":2,"isWinner":false,"score":4.55},{"supplier":"VIP","cost":745,"price":null,"stock":20,"deliveryDays":3,"isWinner":false,"score":2.6}],"specs":{"ram":"16gb","battery":"65Wh","storage":"512gb","processor":"Intel Core i5-1335U","screen_size":"14"},"descriptions":{"es":{"title":"Acer Swift Go 14","description":"Ultrabook accesible con pantalla OLED y dise\u00f1o ultraligero."},"en":{"title":"Acer Swift Go 14","description":"Affordable ultrabook with OLED display and ultralight design."},"fr":{"title":"Acer Swift Go 14","description":"Ultrabook accessible avec \u00e9cran OLED et design ultra-l\u00e9ger."}},"pricingMode":"auto","media":[]},{"id":"19","sku":"NOTHING-PHONE2-256","ean":"6934177793806","name":"Nothing Phone (2)","brand":"Nothing","category":"Smartphones","thumbnail":null,"mainSupplier":"VIP","costPrice":549,"salePrice":699,"stock":67,"stockLevel":"high","isActive":true,"hasCompetitorLowerPrice":false,"weight":0.2,"supplierPricing":[{"supplier":"Ingram","cost":555,"price":null,"stock":40,"deliveryDays":2,"isWinner":false,"score":4.8},{"supplier":"TechData","cost":560,"price":null,"stock":35,"deliveryDays":2,"isWinner":false,"score":4.55},{"supplier":"VIP","cost":549,"price":699,"stock":67,"deliveryDays":1,"isWinner":true,"score":7.8}],"specs":{"ram":"12gb","battery":"4700mAh","storage":"256gb","processor":"Snapdragon 8+ Gen 1","screen_size":"6.7"},"descriptions":{"es":{"title":"Nothing Phone (2)","description":"Dise\u00f1o \u00fanico con interfaz Glyph y Nothing OS minimalista."},"en":{"title":"Nothing Phone (2)","description":"Unique design with Glyph interface and minimalist Nothing OS."},"fr":{"title":"Nothing Phone (2)","description":"Design unique avec interface Glyph et Nothing OS minimaliste."}},"pricingMode":"auto","media":[]},{"id":"20","sku":"SAMSUNG-ODYSSEY-G9","ean":"8806092080379","name":"Samsung Odyssey G9","brand":"Samsung","category":"Monitores","thumbnail":null,"mainSupplier":"Ingram","costPrice":1099,"salePrice":1349,"stock":9,"stockLevel":"low","isActive":true,"hasCompetitorLowerPrice":false,"weight":14.5,"supplierPricing":[{"supplier":"Ingram","cost":1099,"price":1349,"stock":9,"deliveryDays":3,"isWinner":true,"score":3.2},{"supplier":"TechData","cost":1110,"price":null,"stock":5,"deliveryDays":4,"isWinner":false,"score":2.275},{"supplier":"VIP","cost":1105,"price":null,"stock":4,"deliveryDays":5,"isWinner":false,"score":1.56}],"specs":{"hdr":"HDR1000","panel":"VA Curvo 1000R","screen_size":"49","refresh_rate":"240Hz","response_time":"1ms"},"descriptions":{"es":{"title":"Samsung Odyssey G9","description":"Monitor gaming ultra-wide curvo con experiencia inmersiva de 49\"."},"en":{"title":"Samsung Odyssey G9","description":"Curved ultra-wide gaming monitor with 49\" immersive experience."},"fr":{"title":"Samsung Odyssey G9","description":"Moniteur gaming ultra-wide incurv\u00e9 avec exp\u00e9rience immersive de 49\"."}},"pricingMode":"auto","media":[]}]'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '59'
+          access-control-allow-origin: '*'
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/products/{id}'
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the product.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: 2
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{"id":"2","sku":"IPHONE15PRO-256-TI","ean":"194253401834","name":"iPhone 15 Pro","brand":"Apple","category":"Smartphones","thumbnail":"\/uploads\/images\/2\/699828cfcb8a7_tv-tenna.gif","mainSupplier":"TechData","costPrice":1149,"salePrice":1319,"stock":67,"stockLevel":"high","isActive":true,"hasCompetitorLowerPrice":true,"weight":0.19,"supplierPricing":[{"supplier":"Ingram","cost":1145,"price":null,"stock":45,"deliveryDays":2,"isWinner":false,"score":4.8},{"supplier":"TechData","cost":1149,"price":1319,"stock":67,"deliveryDays":1,"isWinner":true,"score":9.1},{"supplier":"VIP","cost":1142,"price":null,"stock":12,"deliveryDays":4,"isWinner":false,"score":1.95}],"specs":{"ram":"8gb","battery":"3274mAh","storage":"256gb","material":"titanium","processor":"A17 Pro","screen_size":"6.1"},"descriptions":{"es":{"title":"iPhone 15 Pro","description":"Dise\u00f1o de titanio, chip A17 Pro y el sistema de c\u00e1maras m\u00e1s avanzado de iPhone."},"en":{"title":"iPhone 15 Pro","description":"Titanium design, A17 Pro chip and iPhone''s most advanced camera system."},"fr":{"title":"iPhone 15 Pro","description":"Design en titane, puce A17 Pro et le syst\u00e8me de cam\u00e9ras le plus avanc\u00e9 d''iPhone."}},"pricingMode":"auto","media":[{"id":4,"url":"\/uploads\/images\/2\/699828cfcb8a7_tv-tenna.gif","fileName":"tv-tenna.gif","isCover":false,"sortOrder":0}]}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '58'
+          access-control-allow-origin: '*'
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/products/{id}'
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the product.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: 2
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: api/attribute-definitions
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '[{"id":1,"code":"storage","name":{"en":"Storage","es":"Almacenamiento","fr":"Stockage"},"type":"select","options":[{"code":"128gb","name":{"en":"128 GB","es":"128 GB","fr":"128 Go"}},{"code":"256gb","name":{"en":"256 GB","es":"256 GB","fr":"256 Go"}},{"code":"512gb","name":{"en":"512 GB","es":"512 GB","fr":"512 Go"}},{"code":"1tb","name":{"en":"1 TB","es":"1 TB","fr":"1 To"}}],"is_variant":true,"is_filterable":true,"sort_order":10},{"id":2,"code":"color","name":{"en":"Color","es":"Color","fr":"Couleur"},"type":"select","options":[{"code":"black","name":{"en":"Black","es":"Negro","fr":"Noir"}},{"code":"white","name":{"en":"White","es":"Blanco","fr":"Blanc"}},{"code":"silver","name":{"en":"Silver","es":"Plata","fr":"Argent"}},{"code":"titanium","name":{"en":"Titanium","es":"Titanio","fr":"Titane"}},{"code":"green","name":{"en":"Green","es":"Verde","fr":"Vert"}}],"is_variant":true,"is_filterable":true,"sort_order":20},{"id":3,"code":"ram","name":{"en":"RAM Memory","es":"Memoria RAM","fr":"M\u00e9moire RAM"},"type":"select","options":[{"code":"8gb","name":{"en":"8 GB","es":"8 GB","fr":"8 Go"}},{"code":"12gb","name":{"en":"12 GB","es":"12 GB","fr":"12 Go"}},{"code":"16gb","name":{"en":"16 GB","es":"16 GB","fr":"16 Go"}},{"code":"18gb","name":{"en":"18 GB","es":"18 GB","fr":"18 Go"}},{"code":"32gb","name":{"en":"32 GB","es":"32 GB","fr":"32 Go"}}],"is_variant":false,"is_filterable":true,"sort_order":30},{"id":4,"code":"screen_size","name":{"en":"Screen size","es":"Tama\u00f1o de pantalla","fr":"Taille \u00e9cran"},"type":"text","options":null,"is_variant":false,"is_filterable":true,"sort_order":40},{"id":5,"code":"battery","name":{"en":"Battery","es":"Bater\u00eda","fr":"Batterie"},"type":"text","options":null,"is_variant":false,"is_filterable":false,"sort_order":50},{"id":6,"code":"processor","name":{"en":"Processor","es":"Procesador","fr":"Processeur"},"type":"text","options":null,"is_variant":false,"is_filterable":false,"sort_order":60},{"id":7,"code":"gpu","name":{"en":"Graphics card","es":"Tarjeta gr\u00e1fica","fr":"Carte graphique"},"type":"text","options":null,"is_variant":false,"is_filterable":false,"sort_order":70},{"id":8,"code":"material","name":{"en":"Material","es":"Material","fr":"Mat\u00e9riau"},"type":"select","options":[{"code":"aluminum","name":{"en":"Aluminum","es":"Aluminio","fr":"Aluminium"}},{"code":"titanium","name":{"en":"Titanium","es":"Titanio","fr":"Titane"}},{"code":"plastic","name":{"en":"Plastic","es":"Pl\u00e1stico","fr":"Plastique"}},{"code":"carbon","name":{"en":"Carbon fiber","es":"Fibra de carbono","fr":"Fibre de carbone"}}],"is_variant":false,"is_filterable":false,"sort_order":80},{"id":9,"code":"size","name":{"en":"Size","es":"Talla","fr":"Taille"},"type":"select","options":[{"code":"xs","name":{"en":"XS","es":"XS","fr":"XS"}},{"code":"s","name":{"en":"S","es":"S","fr":"S"}},{"code":"m","name":{"en":"M","es":"M","fr":"M"}},{"code":"l","name":{"en":"L","es":"L","fr":"L"}},{"code":"xl","name":{"en":"XL","es":"XL","fr":"XL"}}],"is_variant":true,"is_filterable":true,"sort_order":90},{"id":10,"code":"sport","name":{"en":"Sport","es":"Deporte","fr":"Sport"},"type":"select","options":[{"code":"running","name":{"en":"Running","es":"Running","fr":"Running"}},{"code":"cycling","name":{"en":"Cycling","es":"Ciclismo","fr":"Cyclisme"}},{"code":"fitness","name":{"en":"Fitness","es":"Fitness","fr":"Fitness"}}],"is_variant":false,"is_filterable":true,"sort_order":100},{"id":11,"code":"gender","name":{"en":"Gender","es":"G\u00e9nero","fr":"Genre"},"type":"select","options":[{"code":"male","name":{"en":"Male","es":"Hombre","fr":"Homme"}},{"code":"female","name":{"en":"Female","es":"Mujer","fr":"Femme"}},{"code":"unisex","name":{"en":"Unisex","es":"Unisex","fr":"Unisex"}}],"is_variant":false,"is_filterable":true,"sort_order":110}]'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '57'
+          access-control-allow-origin: '*'
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: api/brands
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '[{"id":8,"name":"ASUS","slug":"asus","logo_url":null,"is_active":true},{"id":13,"name":"Acer","slug":"acer","logo_url":null,"is_active":true},{"id":2,"name":"Apple","slug":"apple","logo_url":null,"is_active":true},{"id":6,"name":"Dell","slug":"dell","logo_url":null,"is_active":true},{"id":5,"name":"Google","slug":"google","logo_url":null,"is_active":true},{"id":4,"name":"HP","slug":"hp","logo_url":null,"is_active":true},{"id":12,"name":"Huawei","slug":"huawei","logo_url":null,"is_active":true},{"id":3,"name":"Lenovo","slug":"lenovo","logo_url":null,"is_active":true},{"id":15,"name":"Microsoft","slug":"microsoft","logo_url":null,"is_active":true},{"id":14,"name":"Nothing","slug":"nothing","logo_url":null,"is_active":true},{"id":9,"name":"OnePlus","slug":"oneplus","logo_url":null,"is_active":true},{"id":10,"name":"Razer","slug":"razer","logo_url":null,"is_active":true},{"id":1,"name":"Samsung","slug":"samsung","logo_url":null,"is_active":true},{"id":11,"name":"Sony","slug":"sony","logo_url":null,"is_active":true},{"id":7,"name":"Xiaomi","slug":"xiaomi","logo_url":null,"is_active":true}]'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '56'
+          access-control-allow-origin: '*'
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: api/categories
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '[{"id":1,"code":"smartphones","path":"smartphones","depth":0,"translations":{"es":{"name":"Smartphones","slug":"smartphones"},"en":{"name":"Smartphones","slug":"smartphones"},"fr":{"name":"Smartphones","slug":"smartphones"}}},{"id":2,"code":"laptops","path":"laptops","depth":0,"translations":{"es":{"name":"Port\u00e1tiles","slug":"portatiles"},"en":{"name":"Laptops","slug":"laptops"},"fr":{"name":"Ordinateurs portables","slug":"ordinateurs-portables"}}},{"id":3,"code":"tablets","path":"tablets","depth":0,"translations":{"es":{"name":"Tablets","slug":"tablets"},"en":{"name":"Tablets","slug":"tablets"},"fr":{"name":"Tablettes","slug":"tablettes"}}},{"id":4,"code":"monitores","path":"monitores","depth":0,"translations":{"es":{"name":"Monitores","slug":"monitores"},"en":{"name":"Monitors","slug":"monitors"},"fr":{"name":"Moniteurs","slug":"moniteurs"}}}]'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '55'
+          access-control-allow-origin: '*'
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: api/suppliers
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '[{"id":1,"code":"ingram","name":"Ingram","reliability":"0.96","is_active":true},{"id":2,"code":"techdata","name":"TechData","reliability":"0.91","is_active":true},{"id":3,"code":"vip","name":"VIP","reliability":"0.78","is_active":true}]'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '54'
+          access-control-allow-origin: '*'
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: 'api/products/{id}/media'
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the product.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: 2
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      images:
+        name: images
+        description: 'Must be a file. Must not be greater than 5120 kilobytes.'
+        required: true
+        example:
+          - null
+        type: 'file[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters: []
+    fileParameters:
+      images:
+        - null
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/products/{id}/price-history'
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the product.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: 2
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '[{"date":"06 feb.","salePrice":1286.02,"costPrice":1131.76,"competitors":{"amazon":1241.01,"pcComponentes":1314.31}},{"date":"07 feb.","salePrice":1292.62,"costPrice":1137.51,"competitors":{"amazon":1257.72,"pcComponentes":1314.59}},{"date":"08 feb.","salePrice":1299.21,"costPrice":1143.25,"competitors":{"amazon":1257.64,"pcComponentes":1330.39}},{"date":"09 feb.","salePrice":1305.81,"costPrice":1149,"competitors":{"amazon":1271.86,"pcComponentes":1329.31}},{"date":"10 feb.","salePrice":1312.4,"costPrice":1154.74,"competitors":{"amazon":1269.09,"pcComponentes":1342.59}},{"date":"11 feb.","salePrice":1319,"costPrice":1154.74,"competitors":{"amazon":1282.07,"pcComponentes":1340.1}},{"date":"12 feb.","salePrice":1325.59,"costPrice":1149,"competitors":{"amazon":1280.52,"pcComponentes":1354.75}},{"date":"13 feb.","salePrice":1332.19,"costPrice":1143.25,"competitors":{"amazon":1296.22,"pcComponentes":1354.84}},{"date":"14 feb.","salePrice":1338.78,"costPrice":1149,"competitors":{"amazon":1295.94,"pcComponentes":1370.91}},{"date":"15 feb.","salePrice":1332.19,"costPrice":1154.74,"competitors":{"amazon":1297.55,"pcComponentes":1356.17}},{"date":"16 feb.","salePrice":1325.59,"costPrice":1154.74,"competitors":{"amazon":1281.85,"pcComponentes":1356.08}},{"date":"17 feb.","salePrice":1319,"costPrice":1149,"competitors":{"amazon":1282.07,"pcComponentes":1340.1}},{"date":"18 feb.","salePrice":1312.4,"costPrice":1143.25,"competitors":{"amazon":1267.78,"pcComponentes":1341.27}},{"date":"19 feb.","salePrice":1325.59,"costPrice":1149,"competitors":{"amazon":1289.8,"pcComponentes":1348.13}},{"date":"20 feb.","salePrice":1332.19,"costPrice":1154.74,"competitors":{"amazon":1289.56,"pcComponentes":1364.16}}]'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '53'
+          access-control-allow-origin: '*'
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: api/imports/products/upload
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        POST /api/imports/products/upload
+        Stores the CSV file in uploads/files/ and returns its filename for use in importProducts.
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      file:
+        name: file
+        description: 'Must be a file. Must not be greater than 20480 kilobytes.'
+        required: true
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters: []
+    fileParameters:
+      file: null
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: api/imports/products
+    metadata:
+      groupName: Endpoints
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        POST /api/imports/products
+        Processes a previously uploaded CSV, inserting/updating products in the DB.
+      description: |-
+        Body (JSON):
+          filename    - string  - name of the file inside uploads/files/
+          supplier_id - integer - must exist in suppliers table
+          mappings    - array   - [{sourceField, targetField}]
+          locale      - string  - default 'es'
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      filename:
+        name: filename
+        description: ''
+        required: true
+        example: quod
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      supplier_id:
+        name: supplier_id
+        description: 'The <code>id</code> of an existing record in the suppliers table.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      mappings:
+        name: mappings
+        description: 'Must have at least 1 items.'
+        required: true
+        example:
+          - []
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      locale:
+        name: locale
+        description: ''
+        required: false
+        example: fr
+        type: string
+        enumValues:
+          - es
+          - en
+          - fr
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      'mappings[].sourceField':
+        name: 'mappings[].sourceField'
+        description: ''
+        required: true
+        example: pariatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      'mappings[].targetField':
+        name: 'mappings[].targetField'
+        description: ''
+        required: true
+        example: voluptatibus
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      filename: quod
+      supplier_id: 16
+      mappings:
+        -
+          sourceField: pariatur
+          targetField: voluptatibus
+      locale: fr
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []

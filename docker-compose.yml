@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: pimcommerce
+      POSTGRES_USER: pim
+      POSTGRES_PASSWORD: pim_dev_2024
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./server/db/init.sql:/docker-entrypoint-initdb.d/01_init.sql
+      - ./server/db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pim -d pimcommerce"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      APP_NAME: PIMcommerce
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: base64:7eVu5AXHmicyXUkSz4h0CAQE6YCUscSlM6m0ORz9E5s=
+      APP_URL: http://localhost:3001
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: pimcommerce
+      DB_USERNAME: pim
+      DB_PASSWORD: pim_dev_2024
+      CACHE_DRIVER: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./uploads:/app/public/uploads
+
+volumes:
+  pgdata:

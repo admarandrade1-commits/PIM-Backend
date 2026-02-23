@@ -1,0 +1,3861 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>PIM Smartcommerce API</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../docs/css/theme-default.style.css" media="screen">
+    <link rel="stylesheet" href="../docs/css/theme-default.print.css" media="print">
+
+    <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.10/lodash.min.js"></script>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/@highlightjs/cdn-assets@11.6.0/styles/obsidian.min.css">
+    <script src="https://unpkg.com/@highlightjs/cdn-assets@11.6.0/highlight.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jets/0.14.1/jets.min.js"></script>
+
+    <style id="language-style">
+        /* starts out as display none and is replaced with js later  */
+                    body .content .bash-example code { display: none; }
+                    body .content .javascript-example code { display: none; }
+            </style>
+
+    <script>
+        var tryItOutBaseUrl = "http://localhost:3001";
+        var useCsrf = Boolean();
+        var csrfUrl = "/sanctum/csrf-cookie";
+    </script>
+    <script src="../docs/js/tryitout-4.40.0.js"></script>
+
+    <script src="../docs/js/theme-default-4.40.0.js"></script>
+
+</head>
+
+<body data-languages="[&quot;bash&quot;,&quot;javascript&quot;]">
+
+<a href="#" id="nav-button">
+    <span>
+        MENU
+        <img src="../docs/images/navbar.png" alt="navbar-image"/>
+    </span>
+</a>
+<div class="tocify-wrapper">
+    
+            <div class="lang-selector">
+                                            <button type="button" class="lang-button" data-language-name="bash">bash</button>
+                                            <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
+                    </div>
+    
+    <div class="search">
+        <input type="text" class="search" id="input-search" placeholder="Search">
+    </div>
+
+    <div id="toc">
+                    <ul id="tocify-header-introduction" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="introduction">
+                    <a href="#introduction">Introduction</a>
+                </li>
+                            </ul>
+                    <ul id="tocify-header-authenticating-requests" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="authenticating-requests">
+                    <a href="#authenticating-requests">Authenticating requests</a>
+                </li>
+                            </ul>
+                    <ul id="tocify-header-endpoints" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="endpoints">
+                    <a href="#endpoints">Endpoints</a>
+                </li>
+                                    <ul id="tocify-subheader-endpoints" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="endpoints-GETapi-products">
+                                <a href="#endpoints-GETapi-products">GET api/products</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-products--id-">
+                                <a href="#endpoints-GETapi-products--id-">GET api/products/{id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-PUTapi-products--id-">
+                                <a href="#endpoints-PUTapi-products--id-">PUT api/products/{id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-attribute-definitions">
+                                <a href="#endpoints-GETapi-attribute-definitions">GET api/attribute-definitions</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-brands">
+                                <a href="#endpoints-GETapi-brands">GET api/brands</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-categories">
+                                <a href="#endpoints-GETapi-categories">GET api/categories</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-suppliers">
+                                <a href="#endpoints-GETapi-suppliers">GET api/suppliers</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-products--id--media">
+                                <a href="#endpoints-POSTapi-products--id--media">POST api/products/{id}/media</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-products--id--price-history">
+                                <a href="#endpoints-GETapi-products--id--price-history">GET api/products/{id}/price-history</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-imports-products-upload">
+                                <a href="#endpoints-POSTapi-imports-products-upload">POST /api/imports/products/upload
+Stores the CSV file in uploads/files/ and returns its filename for use in importProducts.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-imports-products">
+                                <a href="#endpoints-POSTapi-imports-products">POST /api/imports/products
+Processes a previously uploaded CSV, inserting/updating products in the DB.</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
+            </div>
+
+    <ul class="toc-footer" id="toc-footer">
+                    <li style="padding-bottom: 5px;"><a href="../docs/collection.json">View Postman collection</a></li>
+                            <li style="padding-bottom: 5px;"><a href="../docs/openapi.yaml">View OpenAPI spec</a></li>
+                <li><a href="http://github.com/knuckleswtf/scribe">Documentation powered by Scribe ✍</a></li>
+    </ul>
+
+    <ul class="toc-footer" id="last-updated">
+        <li>Last updated: February 20, 2026</li>
+    </ul>
+</div>
+
+<div class="page-wrapper">
+    <div class="dark-box"></div>
+    <div class="content">
+        <h1 id="introduction">Introduction</h1>
+<p>API REST para gestión de productos, importaciones y catálogo PIM.</p>
+<aside>
+    <strong>Base URL</strong>: <code>http://localhost:3001</code>
+</aside>
+<p>This documentation aims to provide all the information you need to work with our API.</p>
+<aside>As you scroll, you'll see code examples for working with the API in different programming languages in the dark area to the right (or as part of the content on mobile).
+You can switch the language used with the tabs at the top right (or from the nav menu at the top left on mobile).</aside>
+
+        <h1 id="authenticating-requests">Authenticating requests</h1>
+<p>This API is not authenticated.</p>
+
+        <h1 id="endpoints">Endpoints</h1>
+
+    
+
+                                <h2 id="endpoints-GETapi-products">GET api/products</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-products">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:3001/api/products" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/products"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-products">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 59
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">[
+    {
+        &quot;id&quot;: &quot;1&quot;,
+        &quot;sku&quot;: &quot;SM-S928B-256-BK&quot;,
+        &quot;ean&quot;: &quot;8806095373287&quot;,
+        &quot;name&quot;: &quot;Samsung Galaxy S24 Ultra EDITADO&quot;,
+        &quot;brand&quot;: &quot;Samsung&quot;,
+        &quot;category&quot;: &quot;Smartphones&quot;,
+        &quot;thumbnail&quot;: &quot;/uploads/images/1/6998281d41eb3_Captura desde 2026-02-20 07-34-53.png&quot;,
+        &quot;mainSupplier&quot;: &quot;Ingram&quot;,
+        &quot;costPrice&quot;: 1089,
+        &quot;salePrice&quot;: 1399,
+        &quot;stock&quot;: 145,
+        &quot;stockLevel&quot;: &quot;high&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 0.23,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1095,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 89,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.55
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1092,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 34,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 2.6
+            },
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1089,
+                &quot;price&quot;: 1399,
+                &quot;stock&quot;: 145,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 9.6
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;12gb&quot;,
+            &quot;battery&quot;: &quot;5000mAh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;processor&quot;: &quot;Snapdragon 8 Gen 3&quot;,
+            &quot;screen_size&quot;: &quot;6.8&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Samsung Galaxy S24 Ultra&quot;,
+                &quot;description&quot;: &quot;Le smartphone le plus puissant de Samsung avec S Pen int&eacute;gr&eacute; et cam&eacute;ra 200MP.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Samsung Galaxy S24 Ultra&quot;,
+                &quot;description&quot;: &quot;Samsung&#039;s most powerful smartphone with integrated S Pen and 200MP camera.&quot;
+            },
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Samsung Galaxy S24 Ultra EDITADO&quot;,
+                &quot;description&quot;: &quot;Descripcion editada desde API&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: [
+            {
+                &quot;id&quot;: 2,
+                &quot;url&quot;: &quot;/uploads/images/1/6998281d41eb3_Captura desde 2026-02-20 07-34-53.png&quot;,
+                &quot;fileName&quot;: &quot;Captura desde 2026-02-20 07-34-53.png&quot;,
+                &quot;isCover&quot;: false,
+                &quot;sortOrder&quot;: 0
+            },
+            {
+                &quot;id&quot;: 3,
+                &quot;url&quot;: &quot;/uploads/images/1/699828c2d0d22_tv-tenna.gif&quot;,
+                &quot;fileName&quot;: &quot;tv-tenna.gif&quot;,
+                &quot;isCover&quot;: false,
+                &quot;sortOrder&quot;: 1
+            }
+        ]
+    },
+    {
+        &quot;id&quot;: &quot;2&quot;,
+        &quot;sku&quot;: &quot;IPHONE15PRO-256-TI&quot;,
+        &quot;ean&quot;: &quot;194253401834&quot;,
+        &quot;name&quot;: &quot;iPhone 15 Pro&quot;,
+        &quot;brand&quot;: &quot;Apple&quot;,
+        &quot;category&quot;: &quot;Smartphones&quot;,
+        &quot;thumbnail&quot;: &quot;/uploads/images/2/699828cfcb8a7_tv-tenna.gif&quot;,
+        &quot;mainSupplier&quot;: &quot;TechData&quot;,
+        &quot;costPrice&quot;: 1149,
+        &quot;salePrice&quot;: 1319,
+        &quot;stock&quot;: 67,
+        &quot;stockLevel&quot;: &quot;high&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: true,
+        &quot;weight&quot;: 0.19,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1145,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 45,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.8
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1149,
+                &quot;price&quot;: 1319,
+                &quot;stock&quot;: 67,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 9.1
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1142,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 12,
+                &quot;deliveryDays&quot;: 4,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 1.95
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;8gb&quot;,
+            &quot;battery&quot;: &quot;3274mAh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;material&quot;: &quot;titanium&quot;,
+            &quot;processor&quot;: &quot;A17 Pro&quot;,
+            &quot;screen_size&quot;: &quot;6.1&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;iPhone 15 Pro&quot;,
+                &quot;description&quot;: &quot;Dise&ntilde;o de titanio, chip A17 Pro y el sistema de c&aacute;maras m&aacute;s avanzado de iPhone.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;iPhone 15 Pro&quot;,
+                &quot;description&quot;: &quot;Titanium design, A17 Pro chip and iPhone&#039;s most advanced camera system.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;iPhone 15 Pro&quot;,
+                &quot;description&quot;: &quot;Design en titane, puce A17 Pro et le syst&egrave;me de cam&eacute;ras le plus avanc&eacute; d&#039;iPhone.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: [
+            {
+                &quot;id&quot;: 4,
+                &quot;url&quot;: &quot;/uploads/images/2/699828cfcb8a7_tv-tenna.gif&quot;,
+                &quot;fileName&quot;: &quot;tv-tenna.gif&quot;,
+                &quot;isCover&quot;: false,
+                &quot;sortOrder&quot;: 0
+            }
+        ]
+    },
+    {
+        &quot;id&quot;: &quot;3&quot;,
+        &quot;sku&quot;: &quot;LNV-TP-X1C-G11&quot;,
+        &quot;ean&quot;: &quot;196802389544&quot;,
+        &quot;name&quot;: &quot;ThinkPad X1 Carbon Gen 11&quot;,
+        &quot;brand&quot;: &quot;Lenovo&quot;,
+        &quot;category&quot;: &quot;Port&aacute;tiles&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;Ingram&quot;,
+        &quot;costPrice&quot;: 1589,
+        &quot;salePrice&quot;: 1899,
+        &quot;stock&quot;: 23,
+        &quot;stockLevel&quot;: &quot;medium&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 1.12,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1589,
+                &quot;price&quot;: 1899,
+                &quot;stock&quot;: 23,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 4.8
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1599,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 15,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.033
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1595,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 8,
+                &quot;deliveryDays&quot;: 5,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 1.56
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;16gb&quot;,
+            &quot;battery&quot;: &quot;57Wh&quot;,
+            &quot;storage&quot;: &quot;512gb&quot;,
+            &quot;material&quot;: &quot;carbon&quot;,
+            &quot;processor&quot;: &quot;Intel Core i7-1365U&quot;,
+            &quot;screen_size&quot;: &quot;14&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;ThinkPad X1 Carbon Gen 11&quot;,
+                &quot;description&quot;: &quot;Ultrabook empresarial premium con pantalla OLED y hasta 15 horas de bater&iacute;a.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;ThinkPad X1 Carbon Gen 11&quot;,
+                &quot;description&quot;: &quot;Premium business ultrabook with OLED display and up to 15 hours battery.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;ThinkPad X1 Carbon Gen 11&quot;,
+                &quot;description&quot;: &quot;Ultrabook professionnel premium avec &eacute;cran OLED et jusqu&#039;&agrave; 15h d&#039;autonomie.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;4&quot;,
+        &quot;sku&quot;: &quot;IPAD-PRO-12-M2-256&quot;,
+        &quot;ean&quot;: &quot;194253265511&quot;,
+        &quot;name&quot;: &quot;iPad Pro 12.9\&quot; M2&quot;,
+        &quot;brand&quot;: &quot;Apple&quot;,
+        &quot;category&quot;: &quot;Tablets&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;VIP&quot;,
+        &quot;costPrice&quot;: 1199,
+        &quot;salePrice&quot;: 1449,
+        &quot;stock&quot;: 8,
+        &quot;stockLevel&quot;: &quot;low&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: true,
+        &quot;weight&quot;: 0.68,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1195,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 12,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.8
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1205,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 5,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.033
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1199,
+                &quot;price&quot;: 1449,
+                &quot;stock&quot;: 8,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 7.8
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;8gb&quot;,
+            &quot;battery&quot;: &quot;40.88Wh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;processor&quot;: &quot;Apple M2&quot;,
+            &quot;screen_size&quot;: &quot;12.9&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;iPad Pro 12.9\&quot; M2&quot;,
+                &quot;description&quot;: &quot;La tablet m&aacute;s potente de Apple con chip M2 y pantalla Liquid Retina XDR.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;iPad Pro 12.9\&quot; M2&quot;,
+                &quot;description&quot;: &quot;Apple&#039;s most powerful tablet with M2 chip and Liquid Retina XDR display.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;iPad Pro 12.9\&quot; M2&quot;,
+                &quot;description&quot;: &quot;La tablette la plus puissante d&#039;Apple avec puce M2 et &eacute;cran Liquid Retina XDR.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;5&quot;,
+        &quot;sku&quot;: &quot;SM-TAB-S9U-256&quot;,
+        &quot;ean&quot;: &quot;8806095073149&quot;,
+        &quot;name&quot;: &quot;Galaxy Tab S9 Ultra&quot;,
+        &quot;brand&quot;: &quot;Samsung&quot;,
+        &quot;category&quot;: &quot;Tablets&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;TechData&quot;,
+        &quot;costPrice&quot;: 1099,
+        &quot;salePrice&quot;: 1299,
+        &quot;stock&quot;: 34,
+        &quot;stockLevel&quot;: &quot;medium&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 0.73,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1105,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 22,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.8
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1110,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 15,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 2.6
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1099,
+                &quot;price&quot;: 1299,
+                &quot;stock&quot;: 34,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 9.1
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;12gb&quot;,
+            &quot;battery&quot;: &quot;11200mAh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;processor&quot;: &quot;Snapdragon 8 Gen 2&quot;,
+            &quot;screen_size&quot;: &quot;14.6&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Galaxy Tab S9 Ultra&quot;,
+                &quot;description&quot;: &quot;Premium Android tablet with giant 14.6\&quot; display and S Pen included.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Galaxy Tab S9 Ultra&quot;,
+                &quot;description&quot;: &quot;Tablette Android premium avec &eacute;cran g&eacute;ant de 14.6\&quot; et S Pen inclus.&quot;
+            },
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Galaxy Tab S9 Ultra&quot;,
+                &quot;description&quot;: &quot;Tablet Android premium con pantalla gigante de 14.6\&quot; y S Pen incluido.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;manual&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;6&quot;,
+        &quot;sku&quot;: &quot;HP-SPECTRE-X360-14&quot;,
+        &quot;ean&quot;: &quot;196548723844&quot;,
+        &quot;name&quot;: &quot;HP Spectre x360 14\&quot;&quot;,
+        &quot;brand&quot;: &quot;HP&quot;,
+        &quot;category&quot;: &quot;Port&aacute;tiles&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;Ingram&quot;,
+        &quot;costPrice&quot;: 1349,
+        &quot;salePrice&quot;: 1599,
+        &quot;stock&quot;: 0,
+        &quot;stockLevel&quot;: &quot;none&quot;,
+        &quot;isActive&quot;: false,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 1.36,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1349,
+                &quot;price&quot;: 1599,
+                &quot;stock&quot;: 0,
+                &quot;deliveryDays&quot;: 7,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 1.371
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1355,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 0,
+                &quot;deliveryDays&quot;: 10,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 0.91
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1360,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 0,
+                &quot;deliveryDays&quot;: 14,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 0.557
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;16gb&quot;,
+            &quot;battery&quot;: &quot;66Wh&quot;,
+            &quot;storage&quot;: &quot;1tb&quot;,
+            &quot;processor&quot;: &quot;Intel Core i7-1355U&quot;,
+            &quot;screen_size&quot;: &quot;13.5&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;HP Spectre x360 14\&quot;&quot;,
+                &quot;description&quot;: &quot;Convertible premium con dise&ntilde;o joya y pantalla OLED t&aacute;ctil.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;HP Spectre x360 14\&quot;&quot;,
+                &quot;description&quot;: &quot;Premium convertible with gem-cut design and OLED touchscreen.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;HP Spectre x360 14\&quot;&quot;,
+                &quot;description&quot;: &quot;Convertible premium au design bijou et &eacute;cran tactile OLED.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;7&quot;,
+        &quot;sku&quot;: &quot;PIXEL-8-PRO-256&quot;,
+        &quot;ean&quot;: &quot;840244702014&quot;,
+        &quot;name&quot;: &quot;Google Pixel 8 Pro&quot;,
+        &quot;brand&quot;: &quot;Google&quot;,
+        &quot;category&quot;: &quot;Smartphones&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;VIP&quot;,
+        &quot;costPrice&quot;: 899,
+        &quot;salePrice&quot;: 1099,
+        &quot;stock&quot;: 56,
+        &quot;stockLevel&quot;: &quot;high&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 0.21,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 905,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 33,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.8
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 910,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 28,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.55
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 899,
+                &quot;price&quot;: 1099,
+                &quot;stock&quot;: 56,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 7.8
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;12gb&quot;,
+            &quot;battery&quot;: &quot;5050mAh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;processor&quot;: &quot;Google Tensor G3&quot;,
+            &quot;screen_size&quot;: &quot;6.7&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Google Pixel 8 Pro&quot;,
+                &quot;description&quot;: &quot;El mejor tel&eacute;fono de Google con IA avanzada y 7 a&ntilde;os de actualizaciones.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Google Pixel 8 Pro&quot;,
+                &quot;description&quot;: &quot;Google&#039;s best phone with advanced AI and 7 years of updates.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Google Pixel 8 Pro&quot;,
+                &quot;description&quot;: &quot;Le meilleur t&eacute;l&eacute;phone de Google avec IA avanc&eacute;e et 7 ans de mises &agrave; jour.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;8&quot;,
+        &quot;sku&quot;: &quot;DELL-XPS-15-9530&quot;,
+        &quot;ean&quot;: &quot;884116446729&quot;,
+        &quot;name&quot;: &quot;Dell XPS 15 9530&quot;,
+        &quot;brand&quot;: &quot;Dell&quot;,
+        &quot;category&quot;: &quot;Port&aacute;tiles&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;TechData&quot;,
+        &quot;costPrice&quot;: 1799,
+        &quot;salePrice&quot;: 2199,
+        &quot;stock&quot;: 12,
+        &quot;stockLevel&quot;: &quot;medium&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: true,
+        &quot;weight&quot;: 1.86,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1785,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 8,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.2
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1799,
+                &quot;price&quot;: 2199,
+                &quot;stock&quot;: 12,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 4.55
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1810,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 5,
+                &quot;deliveryDays&quot;: 4,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 1.95
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;gpu&quot;: &quot;NVIDIA RTX 4060&quot;,
+            &quot;ram&quot;: &quot;32gb&quot;,
+            &quot;storage&quot;: &quot;1tb&quot;,
+            &quot;processor&quot;: &quot;Intel Core i7-13700H&quot;,
+            &quot;screen_size&quot;: &quot;15.6&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Dell XPS 15 9530&quot;,
+                &quot;description&quot;: &quot;Laptop creator premium con gr&aacute;fica dedicada RTX 4060 y pantalla OLED.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Dell XPS 15 9530&quot;,
+                &quot;description&quot;: &quot;Premium creator laptop with dedicated RTX 4060 graphics and OLED display.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Dell XPS 15 9530&quot;,
+                &quot;description&quot;: &quot;Laptop creator premium avec GPU RTX 4060 et &eacute;cran OLED.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;9&quot;,
+        &quot;sku&quot;: &quot;XIAOMI-14-PRO-512&quot;,
+        &quot;ean&quot;: &quot;6941812739013&quot;,
+        &quot;name&quot;: &quot;Xiaomi 14 Pro&quot;,
+        &quot;brand&quot;: &quot;Xiaomi&quot;,
+        &quot;category&quot;: &quot;Smartphones&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;Ingram&quot;,
+        &quot;costPrice&quot;: 799,
+        &quot;salePrice&quot;: 999,
+        &quot;stock&quot;: 89,
+        &quot;stockLevel&quot;: &quot;high&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 0.22,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 799,
+                &quot;price&quot;: 999,
+                &quot;stock&quot;: 89,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 9.6
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 805,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 45,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.55
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 810,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 67,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.9
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;12gb&quot;,
+            &quot;battery&quot;: &quot;4880mAh&quot;,
+            &quot;storage&quot;: &quot;512gb&quot;,
+            &quot;processor&quot;: &quot;Snapdragon 8 Gen 3&quot;,
+            &quot;screen_size&quot;: &quot;6.73&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Xiaomi 14 Pro&quot;,
+                &quot;description&quot;: &quot;Flagship con c&aacute;mara Leica y carga ultrarr&aacute;pida de 120W.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Xiaomi 14 Pro&quot;,
+                &quot;description&quot;: &quot;Flagship with Leica camera and 120W ultra-fast charging.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Xiaomi 14 Pro&quot;,
+                &quot;description&quot;: &quot;Flagship avec cam&eacute;ra Leica et charge ultra-rapide 120W.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;10&quot;,
+        &quot;sku&quot;: &quot;ASUS-ROG-FLOW-Z13&quot;,
+        &quot;ean&quot;: &quot;195553558549&quot;,
+        &quot;name&quot;: &quot;ASUS ROG Flow Z13&quot;,
+        &quot;brand&quot;: &quot;ASUS&quot;,
+        &quot;category&quot;: &quot;Tablets&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;VIP&quot;,
+        &quot;costPrice&quot;: 1499,
+        &quot;salePrice&quot;: 1849,
+        &quot;stock&quot;: 5,
+        &quot;stockLevel&quot;: &quot;low&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 1.18,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1510,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 3,
+                &quot;deliveryDays&quot;: 4,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 2.4
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1505,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 4,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.033
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1499,
+                &quot;price&quot;: 1849,
+                &quot;stock&quot;: 5,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 3.9
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;gpu&quot;: &quot;NVIDIA RTX 4060&quot;,
+            &quot;ram&quot;: &quot;16gb&quot;,
+            &quot;storage&quot;: &quot;512gb&quot;,
+            &quot;processor&quot;: &quot;Intel Core i9-13900H&quot;,
+            &quot;screen_size&quot;: &quot;13.4&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;ASUS ROG Flow Z13&quot;,
+                &quot;description&quot;: &quot;Tablet gaming 2-en-1 con potencia de port&aacute;til y GPU externa opcional.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;ASUS ROG Flow Z13&quot;,
+                &quot;description&quot;: &quot;2-in-1 gaming tablet with laptop power and optional external GPU.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;ASUS ROG Flow Z13&quot;,
+                &quot;description&quot;: &quot;Tablette gaming 2-en-1 avec puissance laptop et GPU externe optionnel.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;11&quot;,
+        &quot;sku&quot;: &quot;ONEPLUS-12-256-GR&quot;,
+        &quot;ean&quot;: &quot;6921815622178&quot;,
+        &quot;name&quot;: &quot;OnePlus 12&quot;,
+        &quot;brand&quot;: &quot;OnePlus&quot;,
+        &quot;category&quot;: &quot;Smartphones&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;TechData&quot;,
+        &quot;costPrice&quot;: 749,
+        &quot;salePrice&quot;: 899,
+        &quot;stock&quot;: 42,
+        &quot;stockLevel&quot;: &quot;medium&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: true,
+        &quot;weight&quot;: 0.22,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 745,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 28,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.8
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 749,
+                &quot;price&quot;: 899,
+                &quot;stock&quot;: 42,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 9.1
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 755,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 35,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.9
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;12gb&quot;,
+            &quot;battery&quot;: &quot;5400mAh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;processor&quot;: &quot;Snapdragon 8 Gen 3&quot;,
+            &quot;screen_size&quot;: &quot;6.82&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;OnePlus 12&quot;,
+                &quot;description&quot;: &quot;Rendimiento flagship con carga de 100W y c&aacute;mara Hasselblad.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;OnePlus 12&quot;,
+                &quot;description&quot;: &quot;Flagship performance with 100W charging and Hasselblad camera.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;OnePlus 12&quot;,
+                &quot;description&quot;: &quot;Performance flagship avec charge 100W et cam&eacute;ra Hasselblad.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;12&quot;,
+        &quot;sku&quot;: &quot;MACBOOK-PRO-14-M3&quot;,
+        &quot;ean&quot;: &quot;194253943396&quot;,
+        &quot;name&quot;: &quot;MacBook Pro 14\&quot; M3 Pro&quot;,
+        &quot;brand&quot;: &quot;Apple&quot;,
+        &quot;category&quot;: &quot;Port&aacute;tiles&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;Ingram&quot;,
+        &quot;costPrice&quot;: 1899,
+        &quot;salePrice&quot;: 2299,
+        &quot;stock&quot;: 19,
+        &quot;stockLevel&quot;: &quot;medium&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 1.55,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1899,
+                &quot;price&quot;: 2299,
+                &quot;stock&quot;: 19,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 9.6
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1915,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 12,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.55
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1920,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 8,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 2.6
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;18gb&quot;,
+            &quot;battery&quot;: &quot;72.4Wh&quot;,
+            &quot;storage&quot;: &quot;512gb&quot;,
+            &quot;processor&quot;: &quot;Apple M3 Pro&quot;,
+            &quot;screen_size&quot;: &quot;14.2&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;MacBook Pro 14\&quot; M3 Pro&quot;,
+                &quot;description&quot;: &quot;Potencia pro con chip M3 Pro y hasta 17 horas de bater&iacute;a.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;MacBook Pro 14\&quot; M3 Pro&quot;,
+                &quot;description&quot;: &quot;Pro power with M3 Pro chip and up to 17 hours of battery.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;MacBook Pro 14\&quot; M3 Pro&quot;,
+                &quot;description&quot;: &quot;Puissance pro avec puce M3 Pro et jusqu&#039;&agrave; 17h d&#039;autonomie.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;13&quot;,
+        &quot;sku&quot;: &quot;SM-FOLD5-512-BK&quot;,
+        &quot;ean&quot;: &quot;8806095193755&quot;,
+        &quot;name&quot;: &quot;Galaxy Z Fold5&quot;,
+        &quot;brand&quot;: &quot;Samsung&quot;,
+        &quot;category&quot;: &quot;Smartphones&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;Ingram&quot;,
+        &quot;costPrice&quot;: 1599,
+        &quot;salePrice&quot;: 1899,
+        &quot;stock&quot;: 15,
+        &quot;stockLevel&quot;: &quot;medium&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 0.25,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1599,
+                &quot;price&quot;: 1899,
+                &quot;stock&quot;: 15,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 4.8
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1610,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 8,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.033
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1605,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 6,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 2.6
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;12gb&quot;,
+            &quot;battery&quot;: &quot;4400mAh&quot;,
+            &quot;storage&quot;: &quot;512gb&quot;,
+            &quot;processor&quot;: &quot;Snapdragon 8 Gen 2&quot;,
+            &quot;screen_size&quot;: &quot;7.6&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Galaxy Z Fold5&quot;,
+                &quot;description&quot;: &quot;El plegable m&aacute;s avanzado con S Pen compatible y Flex Mode.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Galaxy Z Fold5&quot;,
+                &quot;description&quot;: &quot;The most advanced foldable with S Pen support and Flex Mode.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Galaxy Z Fold5&quot;,
+                &quot;description&quot;: &quot;Le pliable le plus avanc&eacute; avec S Pen compatible et Flex Mode.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;14&quot;,
+        &quot;sku&quot;: &quot;SURFACE-PRO-9-I7&quot;,
+        &quot;ean&quot;: &quot;889842929768&quot;,
+        &quot;name&quot;: &quot;Surface Pro 9&quot;,
+        &quot;brand&quot;: &quot;Microsoft&quot;,
+        &quot;category&quot;: &quot;Tablets&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;TechData&quot;,
+        &quot;costPrice&quot;: 1449,
+        &quot;salePrice&quot;: 1749,
+        &quot;stock&quot;: 7,
+        &quot;stockLevel&quot;: &quot;low&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: true,
+        &quot;weight&quot;: 0.88,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1439,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 5,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.2
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1449,
+                &quot;price&quot;: 1749,
+                &quot;stock&quot;: 7,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 4.55
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1455,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 3,
+                &quot;deliveryDays&quot;: 4,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 1.95
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;16gb&quot;,
+            &quot;battery&quot;: &quot;47.7Wh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;processor&quot;: &quot;Intel Core i7-1265U&quot;,
+            &quot;screen_size&quot;: &quot;13&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Surface Pro 9&quot;,
+                &quot;description&quot;: &quot;La tablet que reemplaza tu port&aacute;til con Windows 11 y 5G opcional.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Surface Pro 9&quot;,
+                &quot;description&quot;: &quot;The tablet that replaces your laptop with Windows 11 and optional 5G.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Surface Pro 9&quot;,
+                &quot;description&quot;: &quot;La tablette qui remplace votre laptop avec Windows 11 et 5G optionnel.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;15&quot;,
+        &quot;sku&quot;: &quot;RAZER-BLADE-15-4080&quot;,
+        &quot;ean&quot;: &quot;810056140175&quot;,
+        &quot;name&quot;: &quot;Razer Blade 15&quot;,
+        &quot;brand&quot;: &quot;Razer&quot;,
+        &quot;category&quot;: &quot;Port&aacute;tiles&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;VIP&quot;,
+        &quot;costPrice&quot;: 2899,
+        &quot;salePrice&quot;: 3499,
+        &quot;stock&quot;: 3,
+        &quot;stockLevel&quot;: &quot;low&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 2.01,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 2920,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 2,
+                &quot;deliveryDays&quot;: 5,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 1.92
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 2910,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 2,
+                &quot;deliveryDays&quot;: 4,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 2.275
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 2899,
+                &quot;price&quot;: 3499,
+                &quot;stock&quot;: 3,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 2.6
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;gpu&quot;: &quot;NVIDIA RTX 4080&quot;,
+            &quot;ram&quot;: &quot;32gb&quot;,
+            &quot;storage&quot;: &quot;1tb&quot;,
+            &quot;processor&quot;: &quot;Intel Core i9-13950HX&quot;,
+            &quot;screen_size&quot;: &quot;15.6&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Razer Blade 15&quot;,
+                &quot;description&quot;: &quot;Gaming laptop premium con chasis de aluminio unibody y 240Hz.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Razer Blade 15&quot;,
+                &quot;description&quot;: &quot;Premium gaming laptop with unibody aluminum chassis and 240Hz.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Razer Blade 15&quot;,
+                &quot;description&quot;: &quot;Laptop gaming premium avec ch&acirc;ssis aluminium unibody et 240Hz.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;16&quot;,
+        &quot;sku&quot;: &quot;SONY-XPERIA-1-V&quot;,
+        &quot;ean&quot;: &quot;4549292216936&quot;,
+        &quot;name&quot;: &quot;Sony Xperia 1 V&quot;,
+        &quot;brand&quot;: &quot;Sony&quot;,
+        &quot;category&quot;: &quot;Smartphones&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;Ingram&quot;,
+        &quot;costPrice&quot;: 1199,
+        &quot;salePrice&quot;: 1399,
+        &quot;stock&quot;: 11,
+        &quot;stockLevel&quot;: &quot;medium&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 0.19,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1199,
+                &quot;price&quot;: 1399,
+                &quot;stock&quot;: 11,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 4.8
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1210,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 6,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.033
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1205,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 4,
+                &quot;deliveryDays&quot;: 4,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 1.95
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;12gb&quot;,
+            &quot;battery&quot;: &quot;5000mAh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;processor&quot;: &quot;Snapdragon 8 Gen 2&quot;,
+            &quot;screen_size&quot;: &quot;6.5&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Sony Xperia 1 V&quot;,
+                &quot;description&quot;: &quot;El smartphone para creadores con pantalla 4K y tecnolog&iacute;a Alpha.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Sony Xperia 1 V&quot;,
+                &quot;description&quot;: &quot;The smartphone for creators with 4K display and Alpha technology.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Sony Xperia 1 V&quot;,
+                &quot;description&quot;: &quot;Le smartphone pour cr&eacute;ateurs avec &eacute;cran 4K et technologie Alpha.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;17&quot;,
+        &quot;sku&quot;: &quot;HUAWEI-MATEPAD-PRO&quot;,
+        &quot;ean&quot;: &quot;6942103118739&quot;,
+        &quot;name&quot;: &quot;Huawei MatePad Pro 13.2\&quot;&quot;,
+        &quot;brand&quot;: &quot;Huawei&quot;,
+        &quot;category&quot;: &quot;Tablets&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;TechData&quot;,
+        &quot;costPrice&quot;: 899,
+        &quot;salePrice&quot;: 1099,
+        &quot;stock&quot;: 28,
+        &quot;stockLevel&quot;: &quot;medium&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 0.58,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 905,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 18,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 3.2
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 899,
+                &quot;price&quot;: 1099,
+                &quot;stock&quot;: 28,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 4.55
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 910,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 15,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 2.6
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;12gb&quot;,
+            &quot;battery&quot;: &quot;10100mAh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;processor&quot;: &quot;Kirin 9000s&quot;,
+            &quot;screen_size&quot;: &quot;13.2&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Huawei MatePad Pro 13.2\&quot;&quot;,
+                &quot;description&quot;: &quot;Tablet premium con pantalla OLED gigante y M-Pencil de 3&ordf; generaci&oacute;n.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Huawei MatePad Pro 13.2\&quot;&quot;,
+                &quot;description&quot;: &quot;Premium tablet with giant OLED display and 3rd gen M-Pencil.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Huawei MatePad Pro 13.2\&quot;&quot;,
+                &quot;description&quot;: &quot;Tablette premium avec &eacute;cran OLED g&eacute;ant et M-Pencil 3&egrave;me g&eacute;n&eacute;ration.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;18&quot;,
+        &quot;sku&quot;: &quot;ACER-SWIFT-GO-14&quot;,
+        &quot;ean&quot;: &quot;4711121558429&quot;,
+        &quot;name&quot;: &quot;Acer Swift Go 14&quot;,
+        &quot;brand&quot;: &quot;Acer&quot;,
+        &quot;category&quot;: &quot;Port&aacute;tiles&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;Ingram&quot;,
+        &quot;costPrice&quot;: 749,
+        &quot;salePrice&quot;: 899,
+        &quot;stock&quot;: 45,
+        &quot;stockLevel&quot;: &quot;medium&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: true,
+        &quot;weight&quot;: 1.25,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 749,
+                &quot;price&quot;: 899,
+                &quot;stock&quot;: 45,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 9.6
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 755,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 32,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.55
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 745,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 20,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 2.6
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;16gb&quot;,
+            &quot;battery&quot;: &quot;65Wh&quot;,
+            &quot;storage&quot;: &quot;512gb&quot;,
+            &quot;processor&quot;: &quot;Intel Core i5-1335U&quot;,
+            &quot;screen_size&quot;: &quot;14&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Acer Swift Go 14&quot;,
+                &quot;description&quot;: &quot;Ultrabook accesible con pantalla OLED y dise&ntilde;o ultraligero.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Acer Swift Go 14&quot;,
+                &quot;description&quot;: &quot;Affordable ultrabook with OLED display and ultralight design.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Acer Swift Go 14&quot;,
+                &quot;description&quot;: &quot;Ultrabook accessible avec &eacute;cran OLED et design ultra-l&eacute;ger.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;19&quot;,
+        &quot;sku&quot;: &quot;NOTHING-PHONE2-256&quot;,
+        &quot;ean&quot;: &quot;6934177793806&quot;,
+        &quot;name&quot;: &quot;Nothing Phone (2)&quot;,
+        &quot;brand&quot;: &quot;Nothing&quot;,
+        &quot;category&quot;: &quot;Smartphones&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;VIP&quot;,
+        &quot;costPrice&quot;: 549,
+        &quot;salePrice&quot;: 699,
+        &quot;stock&quot;: 67,
+        &quot;stockLevel&quot;: &quot;high&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 0.2,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 555,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 40,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.8
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 560,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 35,
+                &quot;deliveryDays&quot;: 2,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 4.55
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 549,
+                &quot;price&quot;: 699,
+                &quot;stock&quot;: 67,
+                &quot;deliveryDays&quot;: 1,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 7.8
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;ram&quot;: &quot;12gb&quot;,
+            &quot;battery&quot;: &quot;4700mAh&quot;,
+            &quot;storage&quot;: &quot;256gb&quot;,
+            &quot;processor&quot;: &quot;Snapdragon 8+ Gen 1&quot;,
+            &quot;screen_size&quot;: &quot;6.7&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Nothing Phone (2)&quot;,
+                &quot;description&quot;: &quot;Dise&ntilde;o &uacute;nico con interfaz Glyph y Nothing OS minimalista.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Nothing Phone (2)&quot;,
+                &quot;description&quot;: &quot;Unique design with Glyph interface and minimalist Nothing OS.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Nothing Phone (2)&quot;,
+                &quot;description&quot;: &quot;Design unique avec interface Glyph et Nothing OS minimaliste.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    },
+    {
+        &quot;id&quot;: &quot;20&quot;,
+        &quot;sku&quot;: &quot;SAMSUNG-ODYSSEY-G9&quot;,
+        &quot;ean&quot;: &quot;8806092080379&quot;,
+        &quot;name&quot;: &quot;Samsung Odyssey G9&quot;,
+        &quot;brand&quot;: &quot;Samsung&quot;,
+        &quot;category&quot;: &quot;Monitores&quot;,
+        &quot;thumbnail&quot;: null,
+        &quot;mainSupplier&quot;: &quot;Ingram&quot;,
+        &quot;costPrice&quot;: 1099,
+        &quot;salePrice&quot;: 1349,
+        &quot;stock&quot;: 9,
+        &quot;stockLevel&quot;: &quot;low&quot;,
+        &quot;isActive&quot;: true,
+        &quot;hasCompetitorLowerPrice&quot;: false,
+        &quot;weight&quot;: 14.5,
+        &quot;supplierPricing&quot;: [
+            {
+                &quot;supplier&quot;: &quot;Ingram&quot;,
+                &quot;cost&quot;: 1099,
+                &quot;price&quot;: 1349,
+                &quot;stock&quot;: 9,
+                &quot;deliveryDays&quot;: 3,
+                &quot;isWinner&quot;: true,
+                &quot;score&quot;: 3.2
+            },
+            {
+                &quot;supplier&quot;: &quot;TechData&quot;,
+                &quot;cost&quot;: 1110,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 5,
+                &quot;deliveryDays&quot;: 4,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 2.275
+            },
+            {
+                &quot;supplier&quot;: &quot;VIP&quot;,
+                &quot;cost&quot;: 1105,
+                &quot;price&quot;: null,
+                &quot;stock&quot;: 4,
+                &quot;deliveryDays&quot;: 5,
+                &quot;isWinner&quot;: false,
+                &quot;score&quot;: 1.56
+            }
+        ],
+        &quot;specs&quot;: {
+            &quot;hdr&quot;: &quot;HDR1000&quot;,
+            &quot;panel&quot;: &quot;VA Curvo 1000R&quot;,
+            &quot;screen_size&quot;: &quot;49&quot;,
+            &quot;refresh_rate&quot;: &quot;240Hz&quot;,
+            &quot;response_time&quot;: &quot;1ms&quot;
+        },
+        &quot;descriptions&quot;: {
+            &quot;es&quot;: {
+                &quot;title&quot;: &quot;Samsung Odyssey G9&quot;,
+                &quot;description&quot;: &quot;Monitor gaming ultra-wide curvo con experiencia inmersiva de 49\&quot;.&quot;
+            },
+            &quot;en&quot;: {
+                &quot;title&quot;: &quot;Samsung Odyssey G9&quot;,
+                &quot;description&quot;: &quot;Curved ultra-wide gaming monitor with 49\&quot; immersive experience.&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;title&quot;: &quot;Samsung Odyssey G9&quot;,
+                &quot;description&quot;: &quot;Moniteur gaming ultra-wide incurv&eacute; avec exp&eacute;rience immersive de 49\&quot;.&quot;
+            }
+        },
+        &quot;pricingMode&quot;: &quot;auto&quot;,
+        &quot;media&quot;: []
+    }
+]</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-products" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-products"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-products"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-products" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-products">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-products" data-method="GET"
+      data-path="api/products"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-products', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-products"
+                    onclick="tryItOut('GETapi-products');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-products"
+                    onclick="cancelTryOut('GETapi-products');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-products"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/products</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-products"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-products"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-GETapi-products--id-">GET api/products/{id}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-products--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:3001/api/products/2" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/products/2"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-products--id-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 58
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;id&quot;: &quot;2&quot;,
+    &quot;sku&quot;: &quot;IPHONE15PRO-256-TI&quot;,
+    &quot;ean&quot;: &quot;194253401834&quot;,
+    &quot;name&quot;: &quot;iPhone 15 Pro&quot;,
+    &quot;brand&quot;: &quot;Apple&quot;,
+    &quot;category&quot;: &quot;Smartphones&quot;,
+    &quot;thumbnail&quot;: &quot;/uploads/images/2/699828cfcb8a7_tv-tenna.gif&quot;,
+    &quot;mainSupplier&quot;: &quot;TechData&quot;,
+    &quot;costPrice&quot;: 1149,
+    &quot;salePrice&quot;: 1319,
+    &quot;stock&quot;: 67,
+    &quot;stockLevel&quot;: &quot;high&quot;,
+    &quot;isActive&quot;: true,
+    &quot;hasCompetitorLowerPrice&quot;: true,
+    &quot;weight&quot;: 0.19,
+    &quot;supplierPricing&quot;: [
+        {
+            &quot;supplier&quot;: &quot;Ingram&quot;,
+            &quot;cost&quot;: 1145,
+            &quot;price&quot;: null,
+            &quot;stock&quot;: 45,
+            &quot;deliveryDays&quot;: 2,
+            &quot;isWinner&quot;: false,
+            &quot;score&quot;: 4.8
+        },
+        {
+            &quot;supplier&quot;: &quot;TechData&quot;,
+            &quot;cost&quot;: 1149,
+            &quot;price&quot;: 1319,
+            &quot;stock&quot;: 67,
+            &quot;deliveryDays&quot;: 1,
+            &quot;isWinner&quot;: true,
+            &quot;score&quot;: 9.1
+        },
+        {
+            &quot;supplier&quot;: &quot;VIP&quot;,
+            &quot;cost&quot;: 1142,
+            &quot;price&quot;: null,
+            &quot;stock&quot;: 12,
+            &quot;deliveryDays&quot;: 4,
+            &quot;isWinner&quot;: false,
+            &quot;score&quot;: 1.95
+        }
+    ],
+    &quot;specs&quot;: {
+        &quot;ram&quot;: &quot;8gb&quot;,
+        &quot;battery&quot;: &quot;3274mAh&quot;,
+        &quot;storage&quot;: &quot;256gb&quot;,
+        &quot;material&quot;: &quot;titanium&quot;,
+        &quot;processor&quot;: &quot;A17 Pro&quot;,
+        &quot;screen_size&quot;: &quot;6.1&quot;
+    },
+    &quot;descriptions&quot;: {
+        &quot;es&quot;: {
+            &quot;title&quot;: &quot;iPhone 15 Pro&quot;,
+            &quot;description&quot;: &quot;Dise&ntilde;o de titanio, chip A17 Pro y el sistema de c&aacute;maras m&aacute;s avanzado de iPhone.&quot;
+        },
+        &quot;en&quot;: {
+            &quot;title&quot;: &quot;iPhone 15 Pro&quot;,
+            &quot;description&quot;: &quot;Titanium design, A17 Pro chip and iPhone&#039;s most advanced camera system.&quot;
+        },
+        &quot;fr&quot;: {
+            &quot;title&quot;: &quot;iPhone 15 Pro&quot;,
+            &quot;description&quot;: &quot;Design en titane, puce A17 Pro et le syst&egrave;me de cam&eacute;ras le plus avanc&eacute; d&#039;iPhone.&quot;
+        }
+    },
+    &quot;pricingMode&quot;: &quot;auto&quot;,
+    &quot;media&quot;: [
+        {
+            &quot;id&quot;: 4,
+            &quot;url&quot;: &quot;/uploads/images/2/699828cfcb8a7_tv-tenna.gif&quot;,
+            &quot;fileName&quot;: &quot;tv-tenna.gif&quot;,
+            &quot;isCover&quot;: false,
+            &quot;sortOrder&quot;: 0
+        }
+    ]
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-products--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-products--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-products--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-products--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-products--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-products--id-" data-method="GET"
+      data-path="api/products/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-products--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-products--id-"
+                    onclick="tryItOut('GETapi-products--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-products--id-"
+                    onclick="cancelTryOut('GETapi-products--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-products--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/products/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-products--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-products--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="GETapi-products--id-"
+               value="2"
+               data-component="url">
+    <br>
+<p>The ID of the product. Example: <code>2</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-PUTapi-products--id-">PUT api/products/{id}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-PUTapi-products--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://localhost:3001/api/products/2" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/products/2"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-products--id-">
+</span>
+<span id="execution-results-PUTapi-products--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-products--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-products--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-products--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-products--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-products--id-" data-method="PUT"
+      data-path="api/products/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-products--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-products--id-"
+                    onclick="tryItOut('PUTapi-products--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-products--id-"
+                    onclick="cancelTryOut('PUTapi-products--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-products--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/products/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-products--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-products--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="PUTapi-products--id-"
+               value="2"
+               data-component="url">
+    <br>
+<p>The ID of the product. Example: <code>2</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-GETapi-attribute-definitions">GET api/attribute-definitions</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-attribute-definitions">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:3001/api/attribute-definitions" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/attribute-definitions"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-attribute-definitions">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 57
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">[
+    {
+        &quot;id&quot;: 1,
+        &quot;code&quot;: &quot;storage&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Storage&quot;,
+            &quot;es&quot;: &quot;Almacenamiento&quot;,
+            &quot;fr&quot;: &quot;Stockage&quot;
+        },
+        &quot;type&quot;: &quot;select&quot;,
+        &quot;options&quot;: [
+            {
+                &quot;code&quot;: &quot;128gb&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;128 GB&quot;,
+                    &quot;es&quot;: &quot;128 GB&quot;,
+                    &quot;fr&quot;: &quot;128 Go&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;256gb&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;256 GB&quot;,
+                    &quot;es&quot;: &quot;256 GB&quot;,
+                    &quot;fr&quot;: &quot;256 Go&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;512gb&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;512 GB&quot;,
+                    &quot;es&quot;: &quot;512 GB&quot;,
+                    &quot;fr&quot;: &quot;512 Go&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;1tb&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;1 TB&quot;,
+                    &quot;es&quot;: &quot;1 TB&quot;,
+                    &quot;fr&quot;: &quot;1 To&quot;
+                }
+            }
+        ],
+        &quot;is_variant&quot;: true,
+        &quot;is_filterable&quot;: true,
+        &quot;sort_order&quot;: 10
+    },
+    {
+        &quot;id&quot;: 2,
+        &quot;code&quot;: &quot;color&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Color&quot;,
+            &quot;es&quot;: &quot;Color&quot;,
+            &quot;fr&quot;: &quot;Couleur&quot;
+        },
+        &quot;type&quot;: &quot;select&quot;,
+        &quot;options&quot;: [
+            {
+                &quot;code&quot;: &quot;black&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Black&quot;,
+                    &quot;es&quot;: &quot;Negro&quot;,
+                    &quot;fr&quot;: &quot;Noir&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;white&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;White&quot;,
+                    &quot;es&quot;: &quot;Blanco&quot;,
+                    &quot;fr&quot;: &quot;Blanc&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;silver&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Silver&quot;,
+                    &quot;es&quot;: &quot;Plata&quot;,
+                    &quot;fr&quot;: &quot;Argent&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;titanium&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Titanium&quot;,
+                    &quot;es&quot;: &quot;Titanio&quot;,
+                    &quot;fr&quot;: &quot;Titane&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;green&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Green&quot;,
+                    &quot;es&quot;: &quot;Verde&quot;,
+                    &quot;fr&quot;: &quot;Vert&quot;
+                }
+            }
+        ],
+        &quot;is_variant&quot;: true,
+        &quot;is_filterable&quot;: true,
+        &quot;sort_order&quot;: 20
+    },
+    {
+        &quot;id&quot;: 3,
+        &quot;code&quot;: &quot;ram&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;RAM Memory&quot;,
+            &quot;es&quot;: &quot;Memoria RAM&quot;,
+            &quot;fr&quot;: &quot;M&eacute;moire RAM&quot;
+        },
+        &quot;type&quot;: &quot;select&quot;,
+        &quot;options&quot;: [
+            {
+                &quot;code&quot;: &quot;8gb&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;8 GB&quot;,
+                    &quot;es&quot;: &quot;8 GB&quot;,
+                    &quot;fr&quot;: &quot;8 Go&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;12gb&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;12 GB&quot;,
+                    &quot;es&quot;: &quot;12 GB&quot;,
+                    &quot;fr&quot;: &quot;12 Go&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;16gb&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;16 GB&quot;,
+                    &quot;es&quot;: &quot;16 GB&quot;,
+                    &quot;fr&quot;: &quot;16 Go&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;18gb&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;18 GB&quot;,
+                    &quot;es&quot;: &quot;18 GB&quot;,
+                    &quot;fr&quot;: &quot;18 Go&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;32gb&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;32 GB&quot;,
+                    &quot;es&quot;: &quot;32 GB&quot;,
+                    &quot;fr&quot;: &quot;32 Go&quot;
+                }
+            }
+        ],
+        &quot;is_variant&quot;: false,
+        &quot;is_filterable&quot;: true,
+        &quot;sort_order&quot;: 30
+    },
+    {
+        &quot;id&quot;: 4,
+        &quot;code&quot;: &quot;screen_size&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Screen size&quot;,
+            &quot;es&quot;: &quot;Tama&ntilde;o de pantalla&quot;,
+            &quot;fr&quot;: &quot;Taille &eacute;cran&quot;
+        },
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;options&quot;: null,
+        &quot;is_variant&quot;: false,
+        &quot;is_filterable&quot;: true,
+        &quot;sort_order&quot;: 40
+    },
+    {
+        &quot;id&quot;: 5,
+        &quot;code&quot;: &quot;battery&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Battery&quot;,
+            &quot;es&quot;: &quot;Bater&iacute;a&quot;,
+            &quot;fr&quot;: &quot;Batterie&quot;
+        },
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;options&quot;: null,
+        &quot;is_variant&quot;: false,
+        &quot;is_filterable&quot;: false,
+        &quot;sort_order&quot;: 50
+    },
+    {
+        &quot;id&quot;: 6,
+        &quot;code&quot;: &quot;processor&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Processor&quot;,
+            &quot;es&quot;: &quot;Procesador&quot;,
+            &quot;fr&quot;: &quot;Processeur&quot;
+        },
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;options&quot;: null,
+        &quot;is_variant&quot;: false,
+        &quot;is_filterable&quot;: false,
+        &quot;sort_order&quot;: 60
+    },
+    {
+        &quot;id&quot;: 7,
+        &quot;code&quot;: &quot;gpu&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Graphics card&quot;,
+            &quot;es&quot;: &quot;Tarjeta gr&aacute;fica&quot;,
+            &quot;fr&quot;: &quot;Carte graphique&quot;
+        },
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;options&quot;: null,
+        &quot;is_variant&quot;: false,
+        &quot;is_filterable&quot;: false,
+        &quot;sort_order&quot;: 70
+    },
+    {
+        &quot;id&quot;: 8,
+        &quot;code&quot;: &quot;material&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Material&quot;,
+            &quot;es&quot;: &quot;Material&quot;,
+            &quot;fr&quot;: &quot;Mat&eacute;riau&quot;
+        },
+        &quot;type&quot;: &quot;select&quot;,
+        &quot;options&quot;: [
+            {
+                &quot;code&quot;: &quot;aluminum&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Aluminum&quot;,
+                    &quot;es&quot;: &quot;Aluminio&quot;,
+                    &quot;fr&quot;: &quot;Aluminium&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;titanium&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Titanium&quot;,
+                    &quot;es&quot;: &quot;Titanio&quot;,
+                    &quot;fr&quot;: &quot;Titane&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;plastic&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Plastic&quot;,
+                    &quot;es&quot;: &quot;Pl&aacute;stico&quot;,
+                    &quot;fr&quot;: &quot;Plastique&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;carbon&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Carbon fiber&quot;,
+                    &quot;es&quot;: &quot;Fibra de carbono&quot;,
+                    &quot;fr&quot;: &quot;Fibre de carbone&quot;
+                }
+            }
+        ],
+        &quot;is_variant&quot;: false,
+        &quot;is_filterable&quot;: false,
+        &quot;sort_order&quot;: 80
+    },
+    {
+        &quot;id&quot;: 9,
+        &quot;code&quot;: &quot;size&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Size&quot;,
+            &quot;es&quot;: &quot;Talla&quot;,
+            &quot;fr&quot;: &quot;Taille&quot;
+        },
+        &quot;type&quot;: &quot;select&quot;,
+        &quot;options&quot;: [
+            {
+                &quot;code&quot;: &quot;xs&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;XS&quot;,
+                    &quot;es&quot;: &quot;XS&quot;,
+                    &quot;fr&quot;: &quot;XS&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;s&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;S&quot;,
+                    &quot;es&quot;: &quot;S&quot;,
+                    &quot;fr&quot;: &quot;S&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;m&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;M&quot;,
+                    &quot;es&quot;: &quot;M&quot;,
+                    &quot;fr&quot;: &quot;M&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;l&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;L&quot;,
+                    &quot;es&quot;: &quot;L&quot;,
+                    &quot;fr&quot;: &quot;L&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;xl&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;XL&quot;,
+                    &quot;es&quot;: &quot;XL&quot;,
+                    &quot;fr&quot;: &quot;XL&quot;
+                }
+            }
+        ],
+        &quot;is_variant&quot;: true,
+        &quot;is_filterable&quot;: true,
+        &quot;sort_order&quot;: 90
+    },
+    {
+        &quot;id&quot;: 10,
+        &quot;code&quot;: &quot;sport&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Sport&quot;,
+            &quot;es&quot;: &quot;Deporte&quot;,
+            &quot;fr&quot;: &quot;Sport&quot;
+        },
+        &quot;type&quot;: &quot;select&quot;,
+        &quot;options&quot;: [
+            {
+                &quot;code&quot;: &quot;running&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Running&quot;,
+                    &quot;es&quot;: &quot;Running&quot;,
+                    &quot;fr&quot;: &quot;Running&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;cycling&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Cycling&quot;,
+                    &quot;es&quot;: &quot;Ciclismo&quot;,
+                    &quot;fr&quot;: &quot;Cyclisme&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;fitness&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Fitness&quot;,
+                    &quot;es&quot;: &quot;Fitness&quot;,
+                    &quot;fr&quot;: &quot;Fitness&quot;
+                }
+            }
+        ],
+        &quot;is_variant&quot;: false,
+        &quot;is_filterable&quot;: true,
+        &quot;sort_order&quot;: 100
+    },
+    {
+        &quot;id&quot;: 11,
+        &quot;code&quot;: &quot;gender&quot;,
+        &quot;name&quot;: {
+            &quot;en&quot;: &quot;Gender&quot;,
+            &quot;es&quot;: &quot;G&eacute;nero&quot;,
+            &quot;fr&quot;: &quot;Genre&quot;
+        },
+        &quot;type&quot;: &quot;select&quot;,
+        &quot;options&quot;: [
+            {
+                &quot;code&quot;: &quot;male&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Male&quot;,
+                    &quot;es&quot;: &quot;Hombre&quot;,
+                    &quot;fr&quot;: &quot;Homme&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;female&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Female&quot;,
+                    &quot;es&quot;: &quot;Mujer&quot;,
+                    &quot;fr&quot;: &quot;Femme&quot;
+                }
+            },
+            {
+                &quot;code&quot;: &quot;unisex&quot;,
+                &quot;name&quot;: {
+                    &quot;en&quot;: &quot;Unisex&quot;,
+                    &quot;es&quot;: &quot;Unisex&quot;,
+                    &quot;fr&quot;: &quot;Unisex&quot;
+                }
+            }
+        ],
+        &quot;is_variant&quot;: false,
+        &quot;is_filterable&quot;: true,
+        &quot;sort_order&quot;: 110
+    }
+]</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-attribute-definitions" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-attribute-definitions"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-attribute-definitions"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-attribute-definitions" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-attribute-definitions">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-attribute-definitions" data-method="GET"
+      data-path="api/attribute-definitions"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-attribute-definitions', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-attribute-definitions"
+                    onclick="tryItOut('GETapi-attribute-definitions');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-attribute-definitions"
+                    onclick="cancelTryOut('GETapi-attribute-definitions');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-attribute-definitions"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/attribute-definitions</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-attribute-definitions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-attribute-definitions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-GETapi-brands">GET api/brands</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-brands">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:3001/api/brands" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/brands"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-brands">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 56
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">[
+    {
+        &quot;id&quot;: 8,
+        &quot;name&quot;: &quot;ASUS&quot;,
+        &quot;slug&quot;: &quot;asus&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 13,
+        &quot;name&quot;: &quot;Acer&quot;,
+        &quot;slug&quot;: &quot;acer&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 2,
+        &quot;name&quot;: &quot;Apple&quot;,
+        &quot;slug&quot;: &quot;apple&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 6,
+        &quot;name&quot;: &quot;Dell&quot;,
+        &quot;slug&quot;: &quot;dell&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 5,
+        &quot;name&quot;: &quot;Google&quot;,
+        &quot;slug&quot;: &quot;google&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 4,
+        &quot;name&quot;: &quot;HP&quot;,
+        &quot;slug&quot;: &quot;hp&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 12,
+        &quot;name&quot;: &quot;Huawei&quot;,
+        &quot;slug&quot;: &quot;huawei&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 3,
+        &quot;name&quot;: &quot;Lenovo&quot;,
+        &quot;slug&quot;: &quot;lenovo&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 15,
+        &quot;name&quot;: &quot;Microsoft&quot;,
+        &quot;slug&quot;: &quot;microsoft&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 14,
+        &quot;name&quot;: &quot;Nothing&quot;,
+        &quot;slug&quot;: &quot;nothing&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 9,
+        &quot;name&quot;: &quot;OnePlus&quot;,
+        &quot;slug&quot;: &quot;oneplus&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 10,
+        &quot;name&quot;: &quot;Razer&quot;,
+        &quot;slug&quot;: &quot;razer&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;Samsung&quot;,
+        &quot;slug&quot;: &quot;samsung&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 11,
+        &quot;name&quot;: &quot;Sony&quot;,
+        &quot;slug&quot;: &quot;sony&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 7,
+        &quot;name&quot;: &quot;Xiaomi&quot;,
+        &quot;slug&quot;: &quot;xiaomi&quot;,
+        &quot;logo_url&quot;: null,
+        &quot;is_active&quot;: true
+    }
+]</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-brands" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-brands"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-brands"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-brands" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-brands">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-brands" data-method="GET"
+      data-path="api/brands"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-brands', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-brands"
+                    onclick="tryItOut('GETapi-brands');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-brands"
+                    onclick="cancelTryOut('GETapi-brands');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-brands"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/brands</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-brands"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-brands"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-GETapi-categories">GET api/categories</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-categories">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:3001/api/categories" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/categories"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-categories">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 55
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">[
+    {
+        &quot;id&quot;: 1,
+        &quot;code&quot;: &quot;smartphones&quot;,
+        &quot;path&quot;: &quot;smartphones&quot;,
+        &quot;depth&quot;: 0,
+        &quot;translations&quot;: {
+            &quot;es&quot;: {
+                &quot;name&quot;: &quot;Smartphones&quot;,
+                &quot;slug&quot;: &quot;smartphones&quot;
+            },
+            &quot;en&quot;: {
+                &quot;name&quot;: &quot;Smartphones&quot;,
+                &quot;slug&quot;: &quot;smartphones&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;name&quot;: &quot;Smartphones&quot;,
+                &quot;slug&quot;: &quot;smartphones&quot;
+            }
+        }
+    },
+    {
+        &quot;id&quot;: 2,
+        &quot;code&quot;: &quot;laptops&quot;,
+        &quot;path&quot;: &quot;laptops&quot;,
+        &quot;depth&quot;: 0,
+        &quot;translations&quot;: {
+            &quot;es&quot;: {
+                &quot;name&quot;: &quot;Port&aacute;tiles&quot;,
+                &quot;slug&quot;: &quot;portatiles&quot;
+            },
+            &quot;en&quot;: {
+                &quot;name&quot;: &quot;Laptops&quot;,
+                &quot;slug&quot;: &quot;laptops&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;name&quot;: &quot;Ordinateurs portables&quot;,
+                &quot;slug&quot;: &quot;ordinateurs-portables&quot;
+            }
+        }
+    },
+    {
+        &quot;id&quot;: 3,
+        &quot;code&quot;: &quot;tablets&quot;,
+        &quot;path&quot;: &quot;tablets&quot;,
+        &quot;depth&quot;: 0,
+        &quot;translations&quot;: {
+            &quot;es&quot;: {
+                &quot;name&quot;: &quot;Tablets&quot;,
+                &quot;slug&quot;: &quot;tablets&quot;
+            },
+            &quot;en&quot;: {
+                &quot;name&quot;: &quot;Tablets&quot;,
+                &quot;slug&quot;: &quot;tablets&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;name&quot;: &quot;Tablettes&quot;,
+                &quot;slug&quot;: &quot;tablettes&quot;
+            }
+        }
+    },
+    {
+        &quot;id&quot;: 4,
+        &quot;code&quot;: &quot;monitores&quot;,
+        &quot;path&quot;: &quot;monitores&quot;,
+        &quot;depth&quot;: 0,
+        &quot;translations&quot;: {
+            &quot;es&quot;: {
+                &quot;name&quot;: &quot;Monitores&quot;,
+                &quot;slug&quot;: &quot;monitores&quot;
+            },
+            &quot;en&quot;: {
+                &quot;name&quot;: &quot;Monitors&quot;,
+                &quot;slug&quot;: &quot;monitors&quot;
+            },
+            &quot;fr&quot;: {
+                &quot;name&quot;: &quot;Moniteurs&quot;,
+                &quot;slug&quot;: &quot;moniteurs&quot;
+            }
+        }
+    }
+]</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-categories" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-categories"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-categories"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-categories" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-categories">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-categories" data-method="GET"
+      data-path="api/categories"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-categories', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-categories"
+                    onclick="tryItOut('GETapi-categories');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-categories"
+                    onclick="cancelTryOut('GETapi-categories');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-categories"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/categories</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-categories"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-categories"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-GETapi-suppliers">GET api/suppliers</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-suppliers">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:3001/api/suppliers" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/suppliers"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-suppliers">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 54
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">[
+    {
+        &quot;id&quot;: 1,
+        &quot;code&quot;: &quot;ingram&quot;,
+        &quot;name&quot;: &quot;Ingram&quot;,
+        &quot;reliability&quot;: &quot;0.96&quot;,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 2,
+        &quot;code&quot;: &quot;techdata&quot;,
+        &quot;name&quot;: &quot;TechData&quot;,
+        &quot;reliability&quot;: &quot;0.91&quot;,
+        &quot;is_active&quot;: true
+    },
+    {
+        &quot;id&quot;: 3,
+        &quot;code&quot;: &quot;vip&quot;,
+        &quot;name&quot;: &quot;VIP&quot;,
+        &quot;reliability&quot;: &quot;0.78&quot;,
+        &quot;is_active&quot;: true
+    }
+]</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-suppliers" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-suppliers"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-suppliers"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-suppliers" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-suppliers">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-suppliers" data-method="GET"
+      data-path="api/suppliers"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-suppliers', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-suppliers"
+                    onclick="tryItOut('GETapi-suppliers');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-suppliers"
+                    onclick="cancelTryOut('GETapi-suppliers');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-suppliers"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/suppliers</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-suppliers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-suppliers"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-POSTapi-products--id--media">POST api/products/{id}/media</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-products--id--media">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:3001/api/products/2/media" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --form "images[]=@/tmp/phpbkVSqo" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/products/2/media"
+);
+
+const headers = {
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+};
+
+const body = new FormData();
+body.append('images[]', document.querySelector('input[name="images[]"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-products--id--media">
+</span>
+<span id="execution-results-POSTapi-products--id--media" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-products--id--media"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-products--id--media"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-products--id--media" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-products--id--media">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-products--id--media" data-method="POST"
+      data-path="api/products/{id}/media"
+      data-authed="0"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-products--id--media', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-products--id--media"
+                    onclick="tryItOut('POSTapi-products--id--media');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-products--id--media"
+                    onclick="cancelTryOut('POSTapi-products--id--media');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-products--id--media"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/products/{id}/media</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-products--id--media"
+               value="multipart/form-data"
+               data-component="header">
+    <br>
+<p>Example: <code>multipart/form-data</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-products--id--media"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="POSTapi-products--id--media"
+               value="2"
+               data-component="url">
+    <br>
+<p>The ID of the product. Example: <code>2</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>images</code></b>&nbsp;&nbsp;
+<small>file[]</small>&nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="images[0]"                data-endpoint="POSTapi-products--id--media"
+               data-component="body">
+        <input type="file" style="display: none"
+               name="images[1]"                data-endpoint="POSTapi-products--id--media"
+               data-component="body">
+    <br>
+<p>Must be a file. Must not be greater than 5120 kilobytes.</p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-GETapi-products--id--price-history">GET api/products/{id}/price-history</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-products--id--price-history">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost:3001/api/products/2/price-history" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/products/2/price-history"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-products--id--price-history">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 53
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">[
+    {
+        &quot;date&quot;: &quot;06 feb.&quot;,
+        &quot;salePrice&quot;: 1286.02,
+        &quot;costPrice&quot;: 1131.76,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1241.01,
+            &quot;pcComponentes&quot;: 1314.31
+        }
+    },
+    {
+        &quot;date&quot;: &quot;07 feb.&quot;,
+        &quot;salePrice&quot;: 1292.62,
+        &quot;costPrice&quot;: 1137.51,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1257.72,
+            &quot;pcComponentes&quot;: 1314.59
+        }
+    },
+    {
+        &quot;date&quot;: &quot;08 feb.&quot;,
+        &quot;salePrice&quot;: 1299.21,
+        &quot;costPrice&quot;: 1143.25,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1257.64,
+            &quot;pcComponentes&quot;: 1330.39
+        }
+    },
+    {
+        &quot;date&quot;: &quot;09 feb.&quot;,
+        &quot;salePrice&quot;: 1305.81,
+        &quot;costPrice&quot;: 1149,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1271.86,
+            &quot;pcComponentes&quot;: 1329.31
+        }
+    },
+    {
+        &quot;date&quot;: &quot;10 feb.&quot;,
+        &quot;salePrice&quot;: 1312.4,
+        &quot;costPrice&quot;: 1154.74,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1269.09,
+            &quot;pcComponentes&quot;: 1342.59
+        }
+    },
+    {
+        &quot;date&quot;: &quot;11 feb.&quot;,
+        &quot;salePrice&quot;: 1319,
+        &quot;costPrice&quot;: 1154.74,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1282.07,
+            &quot;pcComponentes&quot;: 1340.1
+        }
+    },
+    {
+        &quot;date&quot;: &quot;12 feb.&quot;,
+        &quot;salePrice&quot;: 1325.59,
+        &quot;costPrice&quot;: 1149,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1280.52,
+            &quot;pcComponentes&quot;: 1354.75
+        }
+    },
+    {
+        &quot;date&quot;: &quot;13 feb.&quot;,
+        &quot;salePrice&quot;: 1332.19,
+        &quot;costPrice&quot;: 1143.25,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1296.22,
+            &quot;pcComponentes&quot;: 1354.84
+        }
+    },
+    {
+        &quot;date&quot;: &quot;14 feb.&quot;,
+        &quot;salePrice&quot;: 1338.78,
+        &quot;costPrice&quot;: 1149,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1295.94,
+            &quot;pcComponentes&quot;: 1370.91
+        }
+    },
+    {
+        &quot;date&quot;: &quot;15 feb.&quot;,
+        &quot;salePrice&quot;: 1332.19,
+        &quot;costPrice&quot;: 1154.74,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1297.55,
+            &quot;pcComponentes&quot;: 1356.17
+        }
+    },
+    {
+        &quot;date&quot;: &quot;16 feb.&quot;,
+        &quot;salePrice&quot;: 1325.59,
+        &quot;costPrice&quot;: 1154.74,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1281.85,
+            &quot;pcComponentes&quot;: 1356.08
+        }
+    },
+    {
+        &quot;date&quot;: &quot;17 feb.&quot;,
+        &quot;salePrice&quot;: 1319,
+        &quot;costPrice&quot;: 1149,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1282.07,
+            &quot;pcComponentes&quot;: 1340.1
+        }
+    },
+    {
+        &quot;date&quot;: &quot;18 feb.&quot;,
+        &quot;salePrice&quot;: 1312.4,
+        &quot;costPrice&quot;: 1143.25,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1267.78,
+            &quot;pcComponentes&quot;: 1341.27
+        }
+    },
+    {
+        &quot;date&quot;: &quot;19 feb.&quot;,
+        &quot;salePrice&quot;: 1325.59,
+        &quot;costPrice&quot;: 1149,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1289.8,
+            &quot;pcComponentes&quot;: 1348.13
+        }
+    },
+    {
+        &quot;date&quot;: &quot;20 feb.&quot;,
+        &quot;salePrice&quot;: 1332.19,
+        &quot;costPrice&quot;: 1154.74,
+        &quot;competitors&quot;: {
+            &quot;amazon&quot;: 1289.56,
+            &quot;pcComponentes&quot;: 1364.16
+        }
+    }
+]</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-products--id--price-history" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-products--id--price-history"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-products--id--price-history"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-products--id--price-history" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-products--id--price-history">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-products--id--price-history" data-method="GET"
+      data-path="api/products/{id}/price-history"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-products--id--price-history', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-products--id--price-history"
+                    onclick="tryItOut('GETapi-products--id--price-history');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-products--id--price-history"
+                    onclick="cancelTryOut('GETapi-products--id--price-history');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-products--id--price-history"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/products/{id}/price-history</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-products--id--price-history"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-products--id--price-history"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="GETapi-products--id--price-history"
+               value="2"
+               data-component="url">
+    <br>
+<p>The ID of the product. Example: <code>2</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="endpoints-POSTapi-imports-products-upload">POST /api/imports/products/upload
+Stores the CSV file in uploads/files/ and returns its filename for use in importProducts.</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-imports-products-upload">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:3001/api/imports/products/upload" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --form "file=@/tmp/phpevTLEm" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/imports/products/upload"
+);
+
+const headers = {
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+};
+
+const body = new FormData();
+body.append('file', document.querySelector('input[name="file"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-imports-products-upload">
+</span>
+<span id="execution-results-POSTapi-imports-products-upload" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-imports-products-upload"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-imports-products-upload"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-imports-products-upload" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-imports-products-upload">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-imports-products-upload" data-method="POST"
+      data-path="api/imports/products/upload"
+      data-authed="0"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-imports-products-upload', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-imports-products-upload"
+                    onclick="tryItOut('POSTapi-imports-products-upload');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-imports-products-upload"
+                    onclick="cancelTryOut('POSTapi-imports-products-upload');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-imports-products-upload"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/imports/products/upload</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-imports-products-upload"
+               value="multipart/form-data"
+               data-component="header">
+    <br>
+<p>Example: <code>multipart/form-data</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-imports-products-upload"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>file</code></b>&nbsp;&nbsp;
+<small>file</small>&nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="file"                data-endpoint="POSTapi-imports-products-upload"
+               value=""
+               data-component="body">
+    <br>
+<p>Must be a file. Must not be greater than 20480 kilobytes. Example: <code>/tmp/phpevTLEm</code></p>
+        </div>
+        </form>
+
+                    <h2 id="endpoints-POSTapi-imports-products">POST /api/imports/products
+Processes a previously uploaded CSV, inserting/updating products in the DB.</h2>
+
+<p>
+</p>
+
+<p>Body (JSON):
+filename    - string  - name of the file inside uploads/files/
+supplier_id - integer - must exist in suppliers table
+mappings    - array   - [{sourceField, targetField}]
+locale      - string  - default 'es'</p>
+
+<span id="example-requests-POSTapi-imports-products">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost:3001/api/imports/products" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"filename\": \"quod\",
+    \"supplier_id\": 16,
+    \"mappings\": [
+        {
+            \"sourceField\": \"pariatur\",
+            \"targetField\": \"voluptatibus\"
+        }
+    ],
+    \"locale\": \"fr\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost:3001/api/imports/products"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "filename": "quod",
+    "supplier_id": 16,
+    "mappings": [
+        {
+            "sourceField": "pariatur",
+            "targetField": "voluptatibus"
+        }
+    ],
+    "locale": "fr"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-imports-products">
+</span>
+<span id="execution-results-POSTapi-imports-products" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-imports-products"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-imports-products"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-imports-products" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-imports-products">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-imports-products" data-method="POST"
+      data-path="api/imports/products"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-imports-products', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-imports-products"
+                    onclick="tryItOut('POSTapi-imports-products');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-imports-products"
+                    onclick="cancelTryOut('POSTapi-imports-products');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-imports-products"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/imports/products</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-imports-products"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-imports-products"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>filename</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="filename"                data-endpoint="POSTapi-imports-products"
+               value="quod"
+               data-component="body">
+    <br>
+<p>Example: <code>quod</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>supplier_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="supplier_id"                data-endpoint="POSTapi-imports-products"
+               value="16"
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the suppliers table. Example: <code>16</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+        <details>
+            <summary style="padding-bottom: 10px;">
+                <b style="line-height: 2;"><code>mappings</code></b>&nbsp;&nbsp;
+<small>object[]</small>&nbsp;
+ &nbsp;
+<br>
+<p>Must have at least 1 items.</p>
+            </summary>
+                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>sourceField</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mappings.0.sourceField"                data-endpoint="POSTapi-imports-products"
+               value="pariatur"
+               data-component="body">
+    <br>
+<p>Example: <code>pariatur</code></p>
+                    </div>
+                                                                <div style="margin-left: 14px; clear: unset;">
+                        <b style="line-height: 2;"><code>targetField</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mappings.0.targetField"                data-endpoint="POSTapi-imports-products"
+               value="voluptatibus"
+               data-component="body">
+    <br>
+<p>Example: <code>voluptatibus</code></p>
+                    </div>
+                                    </details>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>locale</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="locale"                data-endpoint="POSTapi-imports-products"
+               value="fr"
+               data-component="body">
+    <br>
+<p>Example: <code>fr</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>es</code></li> <li><code>en</code></li> <li><code>fr</code></li></ul>
+        </div>
+        </form>
+
+            
+
+        
+    </div>
+    <div class="dark-box">
+                    <div class="lang-selector">
+                                                        <button type="button" class="lang-button" data-language-name="bash">bash</button>
+                                                        <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
+                            </div>
+            </div>
+</div>
+</body>
+</html>
