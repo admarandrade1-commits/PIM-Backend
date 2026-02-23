@@ -23,6 +23,8 @@ class ProductController extends Controller
             'brand',
             'variants.supplierOffers.supplier',
             'categories.translations',
+            'media' => fn($q) => $q->wherePivot('is_cover', true)
+                                   ->orderBy('product_media.sort_order'),
         ]);
 
         if ($search = $request->query('search')) {
@@ -168,6 +170,22 @@ class ProductController extends Controller
             }
         }
 
+        // Actualizar cost_price / sale_price en el SupplierOffer ganador
+        if (isset($data['cost_price']) || isset($data['sale_price'])) {
+            $variant = $product->variants()->first();
+            if ($variant) {
+                $winnerOffer = $variant->supplierOffers()->where('is_winner', true)->first();
+                if ($winnerOffer) {
+                    if (isset($data['cost_price'])) {
+                        $winnerOffer->update(['cost' => $data['cost_price']]);
+                    }
+                    if (isset($data['sale_price'])) {
+                        $winnerOffer->update(['price' => $data['sale_price']]);
+                    }
+                }
+            }
+        }
+
         $product->load([
             'translations',
             'brand',
@@ -259,7 +277,7 @@ class ProductController extends Controller
 
             $uploaded[] = [
                 'id'        => $media->id,
-                'url'       => $media->url,
+                'url'       => rtrim(config('app.url'), '/') . '/' . ltrim($media->url, '/'),
                 'fileName'  => $media->file_name,
                 'isCover'   => false,
                 'sortOrder' => $maxSort + 1,

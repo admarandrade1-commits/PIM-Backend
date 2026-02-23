@@ -58,6 +58,8 @@ class ProductResource extends JsonResource
             ];
         }
 
+        $coverMedia = $this->media->firstWhere('pivot.is_cover', true) ?? $this->media->first();
+
         return [
             'id'                      => (string) $this->id,
             'sku'                     => $variant?->sku ?? $this->sku,
@@ -67,15 +69,14 @@ class ProductResource extends JsonResource
                                             ?? '',
             'brand'                   => $this->brand?->name ?? '',
             'category'                => $categoryName,
-            'thumbnail'               => $this->media->firstWhere('pivot.is_cover', true)?->url
-                                            ?? $this->media->first()?->url
-                                            ?? null,
+            'thumbnail'               => $coverMedia ? self::absoluteUrl($coverMedia->url) : null,
             'mainSupplier'            => $winnerOffer?->supplier?->name ?? '',
             'costPrice'               => $winnerOffer !== null ? (float) $winnerOffer->cost : 0.0,
             'salePrice'               => $winnerOffer?->price !== null ? (float) $winnerOffer->price : 0.0,
             'stock'                   => $stock,
             'stockLevel'              => self::getStockLevel($stock),
             'isActive'                => $this->status === 'active',
+            'status'                  => $this->status,
             'hasCompetitorLowerPrice' => $hasCompetitorLowerPrice,
             'weight'                  => $variant?->weight_grams !== null
                                             ? round($variant->weight_grams / 1000, 3)
@@ -87,13 +88,22 @@ class ProductResource extends JsonResource
             'media'                   => $this->whenLoaded('media', function () {
                 return $this->media->map(fn($m) => [
                     'id'        => $m->id,
-                    'url'       => $m->url,
+                    'url'       => self::absoluteUrl($m->url),
                     'fileName'  => $m->file_name,
                     'isCover'   => (bool) $m->pivot->is_cover,
                     'sortOrder' => (int) $m->pivot->sort_order,
                 ])->values()->toArray();
             }, []),
         ];
+    }
+
+    private static function absoluteUrl(string $url): string
+    {
+        if (str_starts_with($url, 'http://') || str_starts_with($url, 'https://')) {
+            return $url;
+        }
+
+        return rtrim(config('app.url'), '/') . '/' . ltrim($url, '/');
     }
 
     private static function getStockLevel(int $stock): string

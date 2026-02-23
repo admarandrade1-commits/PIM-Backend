@@ -48,7 +48,7 @@ CREATE TABLE products (
   sku          VARCHAR(100),
   attributes   JSONB        NOT NULL DEFAULT '{}',
   pricing_mode VARCHAR(10)  NOT NULL DEFAULT 'auto' CHECK (pricing_mode IN ('auto', 'manual')),
-  status       VARCHAR(20)  NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'active', 'archived')),
+  status       VARCHAR(20)  NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'active', 'inactive')),
   created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
   updated_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
   CONSTRAINT uq_products_sku UNIQUE (sku)

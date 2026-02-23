@@ -1,13 +1,26 @@
-### Hot-swap de archivos PHP (sin rebuild)
-```bash
-docker cp server/app/Http/Controllers/Api/ProductController.php \
-  pimcommerce-api-1:/app/app/Http/Controllers/Api/ProductController.php
-```
-Rebuild completo solo necesario cuando cambia `Dockerfile` o `composer.json`.
-
 ## Levantar los dockers
 
 docker compose up -d
+
+## Rebuild rápido (aplicar cambios)
+
+```bash
+docker compose up -d --build
+```
+
+Para un servicio concreto (ej. solo la API):
+```bash
+docker compose up -d --build api
+```
+
+## Reimportar base de datos (init + seed)
+
+Los SQLs se ejecutan al arrancar postgres con el volumen vacío. Para forzar una reimportación limpia:
+```bash
+docker compose down -v && docker compose up -d
+```
+
+> `-v` elimina el volumen `pgdata`, por lo que postgres ejecutará `init.sql` y `seed.sql` al volver a arrancar.
 
 ## API Docs
 
