@@ -17,8 +17,9 @@ Client
 
 | Tecnología | Versión | Uso |
 |-----------|---------|-----|
-| PHP | 8.2 | Runtime |
+| PHP | 8.4 | Runtime |
 | Laravel | 10 | Framework |
+| Laravel Octane | 2.5 | Servidor de alta performance (RoadRunner) |
 | PostgreSQL | 16 | Base de datos (ltree + JSONB) |
 | pgAdmin 4 | latest | UI para gestionar la BD — `http://localhost:5050` |
 | Docker | Compose v2 | Containerización |
@@ -33,35 +34,22 @@ Client
 ## Quick Start
 
 ```bash
-# 1. Clonar repositorio
 git clone <repo-url> && cd PIM-Backend
-
-# 2. Crear .env raíz (secretos para docker-compose)
-cp .env.example .env
+cp .env.example .env   # editar APP_KEY y DB_PASSWORD
+make build             # construye imagen (instala Octane/RoadRunner)
+make up                # arranca todos los servicios
 ```
 
-Editar `.env` con los valores reales:
+Servicios disponibles:
+- API → `http://localhost:3001`
+- pgAdmin → `http://localhost:5050`
 
-```dotenv
-APP_KEY=base64:GENERATE_WITH_php_artisan_key_generate
-DB_PASSWORD=mi_password_seguro
-```
+> Las tablas y el seed se crean automáticamente la primera vez via `server/db/init.sql` y `server/db/seed.sql`.
 
-> Para generar una APP_KEY válida sin tener PHP local:
+> Para generar una APP_KEY sin PHP local:
 > ```bash
-> docker run --rm php:8.2-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
+> docker run --rm php:8.4-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
 > ```
-
-```bash
-# 3. Levantar servicios
-docker compose up -d
-
-# 4. Servicios disponibles:
-#    API     → http://localhost:3001
-#    pgAdmin → http://localhost:5050
-```
-
-> Las tablas y el seed se crean automáticamente la primera vez que arranca PostgreSQL via `server/db/init.sql` y `server/db/seed.sql`.
 
 ## Variables de entorno
 
@@ -273,29 +261,37 @@ PIM-Backend/
 ## Comandos útiles
 
 ```bash
-# --- Setup inicial ---
-cp .env.example .env                        # copiar secretos (editar APP_KEY y DB_PASSWORD)
+make up                       # arrancar todo
+make down                     # parar contenedores
+make build                    # rebuild imagen API (Dockerfile o composer.json cambiados)
+make logs                     # ver logs en tiempo real
+make shell                    # bash dentro del contenedor
 
-# --- Ciclo de vida ---
-docker compose up -d                        # arrancar todo
-docker compose down                         # parar contenedores
-docker compose logs -f api                  # ver logs en tiempo real
+make migrate                  # migraciones pendientes
+make migrate-fresh            # reset completo de la BD
+make reset                    # borra volumen pgdata y re-ejecuta init.sql + seed.sql
 
-# --- Rebuild (solo si cambia Dockerfile o composer.json) ---
-docker compose build api && docker compose up -d api
+make reload                   # recarga workers Octane sin reiniciar el contenedor
+make test                     # ejecutar tests
 
-# --- Hot-swap PHP sin rebuild (desarrollo ágil) ---
+make artisan cmd="route:list" # cualquier comando artisan
+```
+
+## Octane y desarrollo
+
+Octane (RoadRunner) mantiene la app en memoria entre requests. Según el tipo de cambio:
+
+| Cambio | Acción |
+|--------|--------|
+| Código PHP | `docker cp` directo — sin downtime |
+| Config, rutas, providers | `make reload` |
+| `Dockerfile` / `composer.json` | `make build` |
+| Reset de BD | `make reset` |
+
+**Hot-swap** de un archivo PHP:
+```bash
 docker cp server/app/Services/Import/ImportService.php \
   pimcommerce-api-1:/app/app/Services/Import/ImportService.php
-
-# --- Artisan ---
-docker compose exec api php artisan cache:clear
-docker compose exec api php artisan route:list
-docker compose exec api php artisan migrate          # ejecutar migraciones pendientes
-docker compose exec api php artisan migrate:fresh    # reset completo de la BD
-
-# --- Resetear la BD y volver a sembrar ---
-docker compose down -v && docker compose up -d       # borra volumen pgdata y re-ejecuta init.sql + seed.sql
 ```
 
 ## Dominio de negocio

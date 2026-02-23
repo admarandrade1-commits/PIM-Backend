@@ -1,4 +1,4 @@
-FROM php:8.2-cli
+FROM php:8.4-cli
 
 RUN apt-get update && apt-get install -y \
     libpq-dev \
@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y \
     libwebp-dev \
     unzip \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install pdo_pgsql gd \
+    && docker-php-ext-install pdo_pgsql gd pcntl sockets \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -20,8 +20,12 @@ RUN composer install --optimize-autoloader --no-scripts
 COPY . .
 RUN composer dump-autoload --optimize
 
+# Copiar config de RoadRunner y descargar binario
+RUN cp vendor/laravel/octane/src/Commands/stubs/rr.yaml .rr.yaml \
+    && ./vendor/bin/rr get-binary -f
+
 RUN php artisan config:clear
 
 EXPOSE 3001
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=3001"]
+CMD ["php", "artisan", "octane:start", "--server=roadrunner", "--host=0.0.0.0", "--port=3001"]

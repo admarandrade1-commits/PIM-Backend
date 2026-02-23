@@ -5,10 +5,13 @@
     "keywords": ["laravel", "framework"],
     "license": "MIT",
     "require": {
-        "php": "^8.1",
+        "php": "^8.4",
         "guzzlehttp/guzzle": "^7.2",
         "knuckleswtf/scribe": "^4.38",
         "laravel/framework": "^10.10",
+        "laravel/octane": "^2.5",
+        "spiral/roadrunner-cli": "^2.6",
+        "spiral/roadrunner-http": "^3.3",
         "laravel/sanctum": "^3.3",
         "laravel/tinker": "^2.8"
     },
