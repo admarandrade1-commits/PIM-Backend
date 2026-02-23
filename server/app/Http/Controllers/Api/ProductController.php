@@ -5,18 +5,25 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Media\UploadMediaRequest;
+use App\Http\Requests\Product\UpdateProductRequest;
 use App\Http\Resources\ProductResource;
-use App\Models\Media;
-use App\Models\Product;
-use App\Models\ProductTranslation;
-use App\Models\SupplierOffer;
+use App\Models\PriceHistory;
+use App\Services\Media\MediaService;
+use App\Services\Product\ProductService;
+use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductController extends Controller
 {
-    public function index(Request $request)
+    public function __construct(
+        private readonly ProductService $productService,
+        private readonly MediaService $mediaService,
+    ) {}
+
+    public function index(Request $request): AnonymousResourceCollection
     {
         $query = Product::with([
             'translations',
@@ -70,24 +77,13 @@ class ProductController extends Controller
         return ProductResource::collection($products);
     }
 
-    public function show(string $id)
+    public function show(string $id): ProductResource|JsonResponse
     {
-        $product = Product::with([
-            'translations',
-            'brand',
-            'variants.supplierOffers.supplier',
-            'categories.translations',
-            'media',
-        ])->find((int) $id);
-
-        if (!$product) {
-            return response()->json(['error' => 'Product not found'], 404);
-        }
-
+        $product = $this->productService->findOrFail((int) $id);
         return new ProductResource($product);
     }
 
-    public function update(Request $request, string $id)
+    public function update(UpdateProductRequest $request, string $id): ProductResource|JsonResponse
     {
         $product = Product::find((int) $id);
 
@@ -197,34 +193,26 @@ class ProductController extends Controller
         return new ProductResource($product);
     }
 
-    public function priceHistory(string $id): \Illuminate\Http\JsonResponse
+    public function priceHistory(string $id): JsonResponse
     {
-        $product = Product::find((int) $id);
+        $this->productService->findOrFail((int) $id);
 
-        if (!$product) {
-            return response()->json(['error' => 'Product not found'], 404);
-        }
-
-        $records = \App\Models\PriceHistory::where('product_id', $id)
+        $records = PriceHistory::where('product_id', $id)
             ->orderBy('recorded_at', 'asc')
             ->limit(15)
             ->get();
 
-        $data = $records->map(function ($record) {
-            return [
-                'date'        => \Carbon\Carbon::parse($record->recorded_at)
-                                   ->locale('es')
-                                   ->isoFormat('DD MMM'),
-                'salePrice'   => (float) $record->sale_price,
-                'costPrice'   => (float) $record->cost_price,
-                'competitors' => $record->competitors ?? (object) [],
-            ];
-        });
+        $data = $records->map(fn($record) => [
+            'date'        => Carbon::parse($record->recorded_at)->locale('es')->isoFormat('DD MMM'),
+            'salePrice'   => (float) $record->sale_price,
+            'costPrice'   => (float) $record->cost_price,
+            'competitors' => $record->competitors ?? (object) [],
+        ]);
 
         return response()->json($data);
     }
 
-    public function uploadMedia(Request $request, string $id)
+    public function uploadMedia(UploadMediaRequest $request, string $id): JsonResponse
     {
         $product = Product::find((int) $id);
 

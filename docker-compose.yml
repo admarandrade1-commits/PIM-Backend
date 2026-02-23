@@ -6,9 +6,8 @@ services:
     environment:
       POSTGRES_DB: pimcommerce
       POSTGRES_USER: pim
-      POSTGRES_PASSWORD: pim_dev_2024
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - pgdata:/var/lib/postgresql/data
       - ./server/db/init.sql:/docker-entrypoint-initdb.d/01_init.sql
       - ./server/db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
     healthcheck:
@@ -27,14 +26,14 @@ services:
       APP_NAME: PIMcommerce
       APP_ENV: local
       APP_DEBUG: "true"
-      APP_KEY: base64:7eVu5AXHmicyXUkSz4h0CAQE6YCUscSlM6m0ORz9E5s=
+      APP_KEY: ${APP_KEY}
       APP_URL: http://localhost:3001
       DB_CONNECTION: pgsql
       DB_HOST: postgres
       DB_PORT: 5432
       DB_DATABASE: pimcommerce
       DB_USERNAME: pim
-      DB_PASSWORD: pim_dev_2024
+      DB_PASSWORD: ${DB_PASSWORD}
       CACHE_DRIVER: file
       SESSION_DRIVER: file
       QUEUE_CONNECTION: sync
@@ -44,5 +43,17 @@ services:
     volumes:
       - ./uploads:/app/public/uploads
 
-volumes:
-  pgdata:
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin4_container
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    volumes: 
+      - ./backups:/backups
