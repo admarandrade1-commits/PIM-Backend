@@ -8,6 +8,7 @@ services:
       POSTGRES_USER: pim
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
+      - pgdata:/var/lib/postgresql/data
       - ./server/db/init.sql:/docker-entrypoint-initdb.d/01_init.sql
       - ./server/db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
     healthcheck:
@@ -15,6 +16,19 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redisdata:/data
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
   api:
     build:
@@ -34,14 +48,69 @@ services:
       DB_DATABASE: pimcommerce
       DB_USERNAME: pim
       DB_PASSWORD: ${DB_PASSWORD}
-      CACHE_DRIVER: file
+      CACHE_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
       SESSION_DRIVER: file
-      QUEUE_CONNECTION: sync
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     volumes:
       - ./uploads:/app/public/uploads
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    command: php artisan horizon
+    environment:
+      APP_NAME: PIMcommerce
+      APP_ENV: local
+      APP_KEY: ${APP_KEY}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: pimcommerce
+      DB_USERNAME: pim
+      DB_PASSWORD: ${DB_PASSWORD}
+      CACHE_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  scheduler:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    command: sh -c "while true; do php artisan schedule:run --verbose; sleep 60; done"
+    environment:
+      APP_NAME: PIMcommerce
+      APP_ENV: local
+      APP_KEY: ${APP_KEY}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: pimcommerce
+      DB_USERNAME: pim
+      DB_PASSWORD: ${DB_PASSWORD}
+      CACHE_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - api
+      - redis
+    restart: unless-stopped
 
   pgadmin:
     image: dpage/pgadmin4
@@ -55,5 +124,9 @@ services:
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-    volumes: 
+    volumes:
       - ./backups:/backups
+
+volumes:
+  pgdata:
+  redisdata:

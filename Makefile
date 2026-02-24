@@ -1,34 +1,52 @@
-.PHONY: up down build logs shell migrate migrate-fresh reset reload test artisan
+.PHONY: up down build logs shell migrate migrate-fresh reset reload test artisan import import-sync import-dry import-all horizon-status redis-cli
 
-up:
+up:          ## Arranca los servicios en background
 	docker compose up -d
 
-down:
+down:        ## Para y elimina contenedores y volúmenes
 	docker compose down -v
 
-build:
+build:       ## Rebuild de la imagen y arranca
 	docker compose build && docker compose up -d
 
-logs:
+logs:        ## Logs en tiempo real del API
 	docker compose logs -f api
 
-shell:
+shell:       ## Bash dentro del contenedor API
 	docker compose exec api bash
 
-migrate:
+migrate:     ## Ejecuta migraciones pendientes
 	docker compose exec api php artisan migrate
 
-migrate-fresh:
+migrate-fresh: ## Reset completo de la BD
 	docker compose exec api php artisan migrate:fresh
 
-reset:
+reset:       ## Borra volúmenes y re-ejecuta init.sql + seed.sql
 	docker compose down -v && docker compose up -d
 
-reload:
+reload:      ## Recarga workers de Octane sin reiniciar el contenedor
 	docker compose exec api php artisan octane:reload
 
-test:
+test:        ## Ejecuta los tests
 	docker compose exec api php artisan test
 
-artisan:
+artisan:     ## Cualquier comando artisan — uso: make artisan cmd="route:list"
 	docker compose exec api php artisan $(cmd)
+
+import:      ## Encola importación de un proveedor — uso: make import s=lamee
+	docker compose exec api php artisan import:supplier $(s)
+
+import-sync: ## Importa directo sin cola (debug) — uso: make import-sync s=lamee
+	docker compose exec api php artisan import:supplier $(s) --sync
+
+import-dry:  ## Stats sin escribir en BD — uso: make import-dry s=lamee
+	docker compose exec api php artisan import:supplier $(s) --dry-run
+
+import-all:  ## Encola los proveedores activos
+	docker compose exec api php artisan import:supplier --all
+
+horizon-status: ## Estado del worker Horizon
+	docker compose exec worker php artisan horizon:status
+
+redis-cli:   ## Consola Redis interactiva
+	docker compose exec redis redis-cli
