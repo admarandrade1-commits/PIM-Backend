@@ -52,6 +52,7 @@ services:
       QUEUE_CONNECTION: redis
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      REDIS_CLIENT: predis
       SESSION_DRIVER: file
     depends_on:
       postgres:
@@ -66,7 +67,10 @@ services:
     build:
       context: ./server
       dockerfile: Dockerfile
-    command: php artisan horizon
+    # Horizon (jobs) + Scheduler en un solo contenedor
+    command: >
+      sh -c "php artisan horizon &
+             while true; do php artisan schedule:run --no-interaction; sleep 60; done"
     environment:
       APP_NAME: PIMcommerce
       APP_ENV: local
@@ -81,6 +85,7 @@ services:
       QUEUE_CONNECTION: redis
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      REDIS_CLIENT: predis
     depends_on:
       postgres:
         condition: service_healthy
@@ -88,34 +93,9 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  scheduler:
-    build:
-      context: ./server
-      dockerfile: Dockerfile
-    command: sh -c "while true; do php artisan schedule:run --verbose; sleep 60; done"
-    environment:
-      APP_NAME: PIMcommerce
-      APP_ENV: local
-      APP_KEY: ${APP_KEY}
-      DB_CONNECTION: pgsql
-      DB_HOST: postgres
-      DB_PORT: 5432
-      DB_DATABASE: pimcommerce
-      DB_USERNAME: pim
-      DB_PASSWORD: ${DB_PASSWORD}
-      CACHE_DRIVER: redis
-      QUEUE_CONNECTION: redis
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-    depends_on:
-      - api
-      - redis
-    restart: unless-stopped
-
   pgadmin:
     image: dpage/pgadmin4
     container_name: pgadmin4_container
-    restart: always
     depends_on:
       postgres:
         condition: service_healthy
@@ -126,6 +106,8 @@ services:
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
     volumes:
       - ./backups:/backups
+    profiles:
+      - debug
 
 volumes:
   pgdata:

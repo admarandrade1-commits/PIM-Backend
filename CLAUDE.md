@@ -2,9 +2,9 @@
 
 ## Stack tecnológico
 
-- **Framework**: Laravel 10 (PHP 8.1)
+- **Framework**: Laravel 12 (PHP 8.4)
 - **Base de datos**: PostgreSQL 16 (via Docker Compose)
-- **API doc**: Scribe 4 (`knuckleswtf/scribe`)
+- **API doc**: Scribe 5 (`knuckleswtf/scribe`)
 - **Testing**: PHPUnit 10
 - **Linting**: Laravel Pint
 

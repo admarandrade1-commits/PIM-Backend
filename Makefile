@@ -1,4 +1,4 @@
-.PHONY: up down build logs shell migrate migrate-fresh seed reset reload test artisan import import-sync import-dry import-all horizon-status redis-cli
+.PHONY: up down build logs shell migrate migrate-fresh seed reset reload test artisan import import-sync import-dry import-all horizon-status redis-cli pgadmin
 
 up:          ## Arranca los servicios en background
 	docker compose up -d
@@ -53,3 +53,6 @@ horizon-status: ## Estado del worker Horizon
 
 redis-cli:   ## Consola Redis interactiva
 	docker compose exec redis redis-cli
+
+pgadmin:     ## Levanta pgAdmin (solo cuando lo necesites)
+	docker compose --profile debug up -d pgadmin

@@ -14,8 +14,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
 
-COPY composer.json composer.lock ./
-RUN composer install --optimize-autoloader --no-scripts
+COPY composer.json composer.lock* ./
+RUN composer install --optimize-autoloader --no-scripts --no-dev
 
 COPY . .
 RUN composer dump-autoload --optimize
