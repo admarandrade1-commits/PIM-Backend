@@ -33,7 +33,7 @@ make migrate                # ejecuta las migraciones
 Servicios disponibles:
 - API → `http://localhost:3001`
 - Horizon → `http://localhost:3001/horizon`
-- pgAdmin → `http://localhost:5050`
+- pgAdmin (no se levanta por defecto, make pgadmin) → `http://localhost:5050`
 
 ## Variables de entorno
 
