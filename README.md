@@ -1,92 +1,41 @@
 # PIM Smartcommerce — Backend API
 
-Backend REST para gestión de información de productos (PIM) multi-proveedor, con soporte multiidioma, importación CSV y árbol de categorías jerárquico.
+Backend REST para gestión de información de productos (PIM) multi-proveedor, con soporte multiidioma y sincronización automática de precios con proveedores externos.
 
-## Rebuild rápido (aplicar cambios)
+## Stack
 
-```bash
-docker compose up -d --build
-```
-
-Para un servicio concreto (ej. solo la API):
-```bash
-docker compose up -d --build api
-```
-
-## Reimportar base de datos (init + seed)
-
-Los SQLs se ejecutan al arrancar postgres con el volumen vacío. Para forzar una reimportación limpia:
-```bash
-docker compose down -v && docker compose up -d
-```
-
-> `-v` elimina el volumen `pgdata`, por lo que postgres ejecutará `init.sql` y `seed.sql` al volver a arrancar.
-
-## Arquitectura
-
-```
-Client
-  └─► API Routes (routes/api.php)
-        └─► Controllers (Http/Controllers/Api/)
-              └─► Services (Services/)
-                    └─► Models / Eloquent (Models/)
-                          └─► PostgreSQL 16
-```
-
-## Stack tecnológico
-
-| Tecnología | Versión | Uso |
-|-----------|---------|-----|
-| PHP | 8.4 | Runtime |
-| Laravel | 10 | Framework |
-| Laravel Octane | 2.5 | Servidor de alta performance (RoadRunner) |
-| PostgreSQL | 16 | Base de datos (ltree + JSONB) |
-| pgAdmin 4 | latest | UI para gestionar la BD — `http://localhost:5050` |
-| Docker | Compose v2 | Containerización |
-| Scribe | 4.38 | Documentación API |
-| Laravel Sanctum | 3.3 | Autenticación (preparado) |
-
-## Prerequisitos
-
-- Docker Engine 24+
-- Docker Compose v2
+| Tecnología | Uso |
+|-----------|-----|
+| PHP 8.4 + Laravel 10 | Framework |
+| Laravel Octane (RoadRunner) | Servidor de alta performance |
+| Laravel Horizon | Monitor y gestión de colas |
+| Redis | Cache + colas de jobs |
+| PostgreSQL 16 | BD (ltree + JSONB) |
+| Docker Compose | Orquestación |
 
 ## Quick Start
 
+**Prerequisitos**: Docker Engine 24+ y Docker Compose v2
+
 ```bash
 git clone <repo-url> && cd PIM-Backend
-cp .env.example .env   # editar APP_KEY y DB_PASSWORD
-make build             # construye imagen (instala Octane/RoadRunner)
-make up                # arranca todos los servicios
+cp .env.example .env        # editar APP_KEY y DB_PASSWORD
+make build                  # construye las imágenes
+make up                     # arranca todos los servicios
+make migrate                # ejecuta las migraciones
 ```
 
-Servicios disponibles:
-- API → `http://localhost:3001`
-- pgAdmin → `http://localhost:5050`
-
-> Las tablas y el seed se crean automáticamente la primera vez via `server/db/init.sql` y `server/db/seed.sql`.
-
-> Para generar una APP_KEY sin PHP local:
+> Para generar `APP_KEY` sin PHP local:
 > ```bash
 > docker run --rm php:8.4-cli php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
 > ```
 
-```bash
-# 3. Levantar servicios
-docker compose up -d
-
-# 4. Servicios disponibles:
-#    API     → http://localhost:3001
-#    pgAdmin → http://localhost:5050
-```
-
-> Las tablas y el seed se crean automáticamente la primera vez que arranca PostgreSQL via `server/db/init.sql` y `server/db/seed.sql`.
+Servicios disponibles:
+- API → `http://localhost:3001`
+- Horizon → `http://localhost:3001/horizon`
+- pgAdmin → `http://localhost:5050`
 
 ## Variables de entorno
-
-```bash
-cp .env.example .env   # luego editar APP_KEY y DB_PASSWORD
-```
 
 | Variable | Descripción |
 |----------|------------|
@@ -95,51 +44,47 @@ cp .env.example .env   # luego editar APP_KEY y DB_PASSWORD
 | `PGADMIN_EMAIL` | Email de acceso a pgAdmin |
 | `PGADMIN_PASSWORD` | Contraseña de pgAdmin |
 
-### pgAdmin — `http://localhost:5050`
+## Comandos (Makefile)
 
-Login con `PGADMIN_EMAIL` / `PGADMIN_PASSWORD` definidos en `.env`.
-
-**Registrar el servidor** (solo la primera vez): **Add New Server**
-
-| Pestaña | Campo | Valor |
-|---------|-------|-------|
-| General | Name | `pimcommerce` |
-| Connection | Host | `postgres` |
-| Connection | Port | `5432` |
-| Connection | Database | `pimcommerce` |
-| Connection | Username | `pim` |
-| Connection | Password | valor de `DB_PASSWORD` |
-
-Activar **Save password** → **Save**.
-
-> Backups: el directorio local `backups/` está montado en `/backups` dentro del contenedor. Usar **Tools → Backup** apuntando a `/backups`.
+```bash
+make up / down / build      # ciclo de vida
+make logs                   # logs del API en tiempo real
+make shell                  # bash dentro del contenedor API
+make migrate                # migraciones pendientes
+make seed                   # cargar datos de prueba
+make reset                  # reset completo de BD (borra volumen)
+make reload                 # recargar workers Octane
+make test                   # ejecutar tests
+make artisan cmd="..."      # cualquier comando artisan
+make redis-cli              # consola Redis
+make horizon-status         # estado del worker Horizon
+```
 
 ## Endpoints API
 
-Base URL: `http://localhost:3001`
+Base URL: `http://localhost:3001/api`
 
 ### Productos
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| `GET` | `/api/products` | Lista de productos. Filtros: `search`, `brand`, `category`, `supplier`, `status` |
-| `GET` | `/api/products/{id}` | Detalle completo (traducciones, variantes, media, proveedores) |
-| `PUT` | `/api/products/{id}` | Actualización parcial |
-| `POST` | `/api/products/{id}/media` | Upload de imágenes (multipart, campo `images[]`, máx. 10 archivos, 5MB c/u) |
-| `GET` | `/api/products/{id}/price-history` | Historial de precios (últimos 15 registros) |
+| `GET` | `/products` | Lista. Filtros: `search`, `brand`, `category`, `supplier`, `status` |
+| `GET` | `/products/{id}` | Detalle completo |
+| `PUT` | `/products/{id}` | Actualización parcial |
+| `POST` | `/products/{id}/media` | Upload imágenes (`images[]`, máx. 10 × 5MB) |
+| `GET` | `/products/{id}/price-history` | Historial de precios |
 
-#### Body `PUT /api/products/{id}`
+#### Body `PUT /products/{id}`
 
 ```json
 {
   "status": "active",
   "pricing_mode": "manual",
-  "attributes": { "color": "rojo", "peso": "1.2kg" },
+  "attributes": { "color": "rojo" },
   "descriptions": {
-    "es": { "title": "Nombre en español", "description": "Descripción..." },
-    "en": { "title": "English name" }
+    "es": { "title": "Nombre", "description": "Descripción" }
   },
-  "winner_supplier_name": "Ingram Micro"
+  "winner_supplier_name": "Lamee"
 }
 ```
 
@@ -147,189 +92,117 @@ Base URL: `http://localhost:3001`
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| `GET` | `/api/brands` | Marcas activas |
-| `GET` | `/api/categories` | Árbol de categorías con traducciones |
-| `GET` | `/api/suppliers` | Proveedores activos |
-| `GET` | `/api/attribute-definitions` | Definiciones de atributos del catálogo |
+| `GET` | `/brands` | Marcas activas |
+| `GET` | `/categories` | Árbol de categorías con traducciones |
+| `GET` | `/suppliers` | Proveedores |
+| `GET` | `/attribute-definitions` | Definiciones de atributos |
 
 ### Importación CSV
 
 | Método | Ruta | Descripción |
 |--------|------|-------------|
-| `POST` | `/api/imports/products/upload` | Sube un archivo CSV. Body: `multipart/form-data`, campo `file` |
-| `POST` | `/api/imports/products` | Procesa el CSV subido |
+| `POST` | `/imports/products/upload` | Sube CSV (`multipart`, campo `file`) |
+| `POST` | `/imports/products` | Procesa el CSV subido |
 
-#### Body `POST /api/imports/products`
+## Sincronización con proveedores
 
-```json
+El sistema sincroniza automáticamente precios y stock con proveedores externos via jobs en background.
+
+### Cómo funciona
+
+```
+Scheduler (cada minuto)
+  └─► dispatch ImportSupplierJob('lamee')   ← según import_frequency en BD
+         │
+         ▼
+  Redis Queue (cola "import")
+         │
+         ▼
+  Horizon Worker
+    1. LameeConnector::fetch()   → login + descarga catálogo
+    2. OfferProcessor::process() → match por EAN, upsert supplier_offers
+    3. WinnerCalculator          → elige proveedor ganador (menor coste, stock > 0)
+```
+
+El **ganador** (`is_winner = true`) es el proveedor cuya oferta se usa como precio de venta. En modo `auto` se recalcula en cada importación; en modo `manual` lo elige el admin.
+
+### Añadir un proveedor nuevo
+
+**1. Crear el conector** en `server/app/Services/Import/Connectors/`:
+
+```php
+class NuevoConnector implements ConnectorInterface
 {
-  "filename": "import_abc123_products.csv",
-  "supplier_id": 1,
-  "locale": "es",
-  "mappings": [
-    { "sourceField": "Referencia",    "targetField": "sku" },
-    { "sourceField": "Descripción",   "targetField": "name" },
-    { "sourceField": "Precio Coste",  "targetField": "costPrice" },
-    { "sourceField": "Stock",         "targetField": "stock" },
-    { "sourceField": "Fabricante",    "targetField": "brand" },
-    { "sourceField": "Precio Venta",  "targetField": "salePrice" },
-    { "sourceField": "EAN",           "targetField": "ean" },
-    { "sourceField": "Categoría",     "targetField": "category" }
-  ]
+    public function __construct(array $config) { /* leer config */ }
+    public function getSupplierCode(): string { return 'nuevo'; }
+    public function fetch(): array { /* llamar API, devolver NormalizedOffer[] */ }
 }
 ```
 
-**Campos obligatorios en mappings**: `sku`, `name`, `costPrice`, `stock`, `brand`
+**2. Registrarlo** en `ConnectorFactory::CONNECTORS`:
 
-**Campos opcionales**: `salePrice`, `ean`, `category`
-
-**Respuesta**:
-
-```json
-{
-  "imported": 18,
-  "updated": 5,
-  "skipped": 2,
-  "errors": [
-    { "row": 7, "message": "costPrice inválido: 'N/A'" }
-  ]
-}
+```php
+private const CONNECTORS = [
+    'lamee' => LameeConnector::class,
+    'nuevo' => NuevoConnector::class,
+];
 ```
 
-## Esquema de base de datos
+**3. Añadirlo a la BD** (las credenciales van en `api_config`):
 
-14 tablas en PostgreSQL 16 con extensión `ltree`:
-
-```
-brands ─────────────────── products ──────── product_translations (PK: product_id, locale)
-                               │                       (es/en/fr)
-                               ├── variants ─── variant_translations (PK: variant_id, locale)
-                               │       └─── supplier_offers ── suppliers
-                               ├── product_categories ── categories ── category_translations
-                               ├── product_media ──────── media
-                               └── price_history
-
-attribute_definitions (catálogo independiente)
+```sql
+INSERT INTO suppliers (code, name, api_type, api_config, import_frequency)
+VALUES (
+    'nuevo',
+    'Nombre Proveedor',
+    'rest_json',
+    '{"username": "user", "password": "pass"}',
+    '0 * * * *'   -- cada hora; NULL = desactivado
+);
 ```
 
-### Tablas principales
+El scheduler lo detectará automáticamente en la siguiente ejecución. Sin tocar código ni Docker.
 
-| Tabla | Descripción |
-|-------|-------------|
-| `products` | Modelo base del producto. Tiene `brand_id`, `sku`, `attributes` JSONB, `pricing_mode`, `status` |
-| `variants` | SKU vendible. Tiene `barcode` (EAN), `options` JSONB, `weight_grams` |
-| `supplier_offers` | Fuente de verdad del precio. `UNIQUE(variant_id, supplier_id)`. `is_winner=true` = precio activo |
-| `product_translations` | Nombre/descripción multiidioma. **PK compuesta** `(product_id, locale)` |
-| `categories` | Árbol jerárquico con `path LTREE` y auto-referencial via `parent_id` |
-| `media` | Imágenes con metadatos (dimensiones, mime type) |
-| `price_history` | Historial de precios del producto |
-
-## Migraciones
-
+**Probar antes de activar:**
 ```bash
-# Ejecutar dentro del contenedor
-docker compose exec api php artisan migrate
-
-# Reset completo (recrea todas las tablas)
-docker compose exec api php artisan migrate:fresh
+make import-dry s=nuevo    # stats del feed sin escribir en BD
+make import-sync s=nuevo   # importación real sin cola (debug)
 ```
 
-## Tests
+## pgAdmin
 
-> Los tests requieren una base de datos PostgreSQL separada (`pimcommerce_test`).
+Login en `http://localhost:5050` con `PGADMIN_EMAIL` / `PGADMIN_PASSWORD`.
 
-```bash
-# Crear la BD de tests en PostgreSQL
-docker compose exec postgres psql -U pim -c "CREATE DATABASE pimcommerce_test;"
+**Registrar servidor** (solo la primera vez): Add New Server → Connection → Host: `postgres`, Port: `5432`, Database: `pimcommerce`, Username: `pim`, Password: valor de `DB_PASSWORD`.
 
-# Ejecutar todos los tests
-docker compose exec api php artisan test
+> Backups: `backups/` local está montado en `/backups` dentro del contenedor.
 
-# Ejecutar solo tests de Feature
-docker compose exec api php artisan test --testsuite=Feature
-```
+## Desarrollo
 
-## Estructura de directorios
+### Octane y hot-swap
 
-```
-PIM-Backend/
-├── .env.example                    ← Variables de entorno del proyecto
-├── docker-compose.yml              ← Orquestación Docker
-├── uploads/                        ← Volumen para imágenes subidas (persistente)
-└── server/                         ← Aplicación Laravel
-    ├── app/
-    │   ├── DTOs/
-    │   │   └── Import/ImportResultDTO.php
-    │   ├── Exceptions/Handler.php   ← Respuestas JSON consistentes
-    │   ├── Http/
-    │   │   ├── Controllers/Api/     ← Controladores delgados
-    │   │   ├── Requests/            ← Validación de entrada (FormRequests)
-    │   │   │   ├── Import/
-    │   │   │   ├── Media/
-    │   │   │   └── Product/
-    │   │   └── Resources/ProductResource.php
-    │   ├── Models/                  ← 13 modelos Eloquent
-    │   ├── Providers/AppServiceProvider.php
-    │   └── Services/                ← Lógica de negocio
-    │       ├── Import/
-    │       │   ├── CsvParser.php
-    │       │   └── ImportService.php
-    │       ├── Media/MediaService.php
-    │       └── Product/
-    │           ├── ProductService.php
-    │           └── SlugService.php
-    ├── database/
-    │   ├── factories/               ← Factories para tests
-    │   └── migrations/              ← 15 migraciones (14 tablas + extensión ltree)
-    ├── db/
-    │   ├── init.sql                 ← Schema SQL (inicialización Docker)
-    │   └── seed.sql                 ← Datos de prueba
-    └── tests/
-        ├── Feature/                 ← Tests de integración HTTP
-        └── Unit/                    ← Tests unitarios
-```
-
-## Comandos útiles
-
-```bash
-make up                       # arrancar todo
-make down                     # parar contenedores
-make build                    # rebuild imagen API (Dockerfile o composer.json cambiados)
-make logs                     # ver logs en tiempo real
-make shell                    # bash dentro del contenedor
-
-make migrate                  # migraciones pendientes
-make migrate-fresh            # reset completo de la BD
-make reset                    # borra volumen pgdata y re-ejecuta init.sql + seed.sql
-
-make reload                   # recarga workers Octane sin reiniciar el contenedor
-make test                     # ejecutar tests
-
-make artisan cmd="route:list" # cualquier comando artisan
-```
-
-## Octane y desarrollo
-
-Octane (RoadRunner) mantiene la app en memoria entre requests. Según el tipo de cambio:
+Octane mantiene la app en memoria. Para propagar cambios:
 
 | Cambio | Acción |
 |--------|--------|
-| Código PHP | `docker cp` directo — sin downtime |
-| Config, rutas, providers | `make reload` |
+| Código PHP | `docker cp server/app/X.php pimcommerce-api-1:/app/app/X.php` |
+| Config / rutas | `make reload` |
 | `Dockerfile` / `composer.json` | `make build` |
-| Reset de BD | `make reset` |
 
-**Hot-swap** de un archivo PHP:
-```bash
-docker cp server/app/Services/Import/ImportService.php \
-  pimcommerce-api-1:/app/app/Services/Import/ImportService.php
+### Base de datos
+
+```
+brands ────── products ──── product_translations  (PK compuesta: product_id, locale)
+                  │
+                  ├── variants ──── supplier_offers ── suppliers
+                  ├── product_categories ── categories ── category_translations
+                  ├── product_media ── media
+                  └── price_history
 ```
 
-## Dominio de negocio
+- `supplier_offers` — fuente de verdad del precio. `UNIQUE(variant_id, supplier_id)`. `is_winner=true` = precio activo
+- `categories.path` — columna `LTREE` para árbol jerárquico
+- `pricing_mode`: `auto` | `manual`
+- `products.status`: `draft` | `active` | `inactive`
 
-- **`pricing_mode`**: `auto` (el worker elige el proveedor ganador por score) | `manual` (admin elige explícitamente)
-- **`products.status`**: `draft` | `active` | `archived`
-- **Ganador manual**: `is_winner=true` en `supplier_offers` + `pricing_mode='manual'` en `products`
-- **Locales soportados**: `es` (español), `en` (inglés), `fr` (francés)
-
-> **⚠️ GOTCHA**: Las tablas `product_translations`, `category_translations` y `variant_translations` tienen clave primaria compuesta. Nunca usar `.save()` o `.update()` en instancias de estos modelos — usar siempre el query builder: `ProductTranslation::where()->update([...])`.
+> **Gotcha**: `product_translations`, `category_translations` y `variant_translations` tienen PK compuesta. Nunca usar `.save()` — usar siempre `ProductTranslation::where()->update([...])`.
