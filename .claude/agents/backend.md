@@ -184,7 +184,7 @@ npm run db:reset    # desde la raíz del proyecto
 - PHP 8.2 con `declare(strict_types=1)` en todos los archivos
 - PSR-12 para estilo de código
 - **`pricing_mode`**: 'auto' (worker elige winner) | 'manual' (admin elige winner explícitamente)
-- **`products.status`**: 'draft' | 'active' | 'archived'
+- **`products.status`**: 'draft' | 'active' | 'inactive'
 - **Ganador manual**: set `is_winner=true` en `supplier_offers` + `pricing_mode='manual'` en `products`
 - Respuestas de error: `response()->json(['error' => 'mensaje'], 404)`
 - CORS ya configurado en `config/cors.php` con `allowed_origins: ['*']` para dev

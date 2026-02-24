@@ -24,7 +24,7 @@ return new class extends Migration
         });
 
         DB::statement("ALTER TABLE products ADD CONSTRAINT chk_products_pricing_mode CHECK (pricing_mode IN ('auto','manual'))");
-        DB::statement("ALTER TABLE products ADD CONSTRAINT chk_products_status CHECK (status IN ('draft','active','archived'))");
+        DB::statement("ALTER TABLE products ADD CONSTRAINT chk_products_status CHECK (status IN ('draft','active','inactive'))");
         DB::statement('CREATE INDEX idx_products_brand_id ON products(brand_id)');
         DB::statement("CREATE INDEX idx_products_status_active ON products(id) WHERE status = 'active'");
         DB::statement('CREATE INDEX idx_products_attributes ON products USING GIN (attributes)');

@@ -188,21 +188,19 @@ Octane mantiene la app en memoria. Para propagar cambios:
 | Código PHP | `docker cp server/app/X.php pimcommerce-api-1:/app/app/X.php` |
 | Config / rutas | `make reload` |
 | `Dockerfile` / `composer.json` | `make build` |
+| Reset de BD | `make reset` |
 
-### Base de datos
-
-```
-brands ────── products ──── product_translations  (PK compuesta: product_id, locale)
-                  │
-                  ├── variants ──── supplier_offers ── suppliers
-                  ├── product_categories ── categories ── category_translations
-                  ├── product_media ── media
-                  └── price_history
+**Hot-swap** de un archivo PHP:
+```bash
+docker cp server/app/Services/Import/ImportService.php \
+  pimcommerce-api-1:/app/app/Services/Import/ImportService.php
 ```
 
-- `supplier_offers` — fuente de verdad del precio. `UNIQUE(variant_id, supplier_id)`. `is_winner=true` = precio activo
-- `categories.path` — columna `LTREE` para árbol jerárquico
-- `pricing_mode`: `auto` | `manual`
-- `products.status`: `draft` | `active` | `inactive`
+## Dominio de negocio
 
-> **Gotcha**: `product_translations`, `category_translations` y `variant_translations` tienen PK compuesta. Nunca usar `.save()` — usar siempre `ProductTranslation::where()->update([...])`.
+- **`pricing_mode`**: `auto` (el worker elige el proveedor ganador por score) | `manual` (admin elige explícitamente)
+- **`products.status`**: `draft` | `active` | `archived`
+- **Ganador manual**: `is_winner=true` en `supplier_offers` + `pricing_mode='manual'` en `products`
+- **Locales soportados**: `es` (español), `en` (inglés), `fr` (francés)
+
+> **⚠️ GOTCHA**: Las tablas `product_translations`, `category_translations` y `variant_translations` tienen clave primaria compuesta. Nunca usar `.save()` o `.update()` en instancias de estos modelos — usar siempre el query builder: `ProductTranslation::where()->update([...])`.
