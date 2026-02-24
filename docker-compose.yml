@@ -10,7 +10,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./server/db/init.sql:/docker-entrypoint-initdb.d/01_init.sql
-      - ./server/db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql
+      - ./server/db/seed.sql:/seed.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pim -d pimcommerce"]
       interval: 5s
