@@ -15,16 +15,20 @@ class LameeConnector implements ConnectorInterface
     private const FEED_PATH  = '/feed/product/simple';
 
     private const STOCK_MAP = [
-        'en existencias'     => 10,
-        'pocas unidades'     => 3,
+        'en existencias'       => 10,
+        'pocas unidades'       => 3,
         'fuera de existencias' => 0,
-        'próximamente'       => 0,
+        'próximamente'         => 0,
     ];
 
-    public function __construct(
-        private readonly string $username,
-        private readonly string $password,
-    ) {}
+    private string $username;
+    private string $password;
+
+    public function __construct(array $config)
+    {
+        $this->username = $config['username'] ?? throw new \InvalidArgumentException('[lamee] Falta username en api_config');
+        $this->password = $config['password'] ?? throw new \InvalidArgumentException('[lamee] Falta password en api_config');
+    }
 
     public function getSupplierCode(): string
     {

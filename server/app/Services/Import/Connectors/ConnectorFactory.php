@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Import\Connectors;
 
+use App\Models\Supplier;
 use InvalidArgumentException;
 
 class ConnectorFactory
@@ -23,13 +24,15 @@ class ConnectorFactory
             );
         }
 
-        $config = config("suppliers.{$supplierCode}");
+        $supplier = Supplier::where('code', $supplierCode)->first();
 
-        if ($config === null) {
+        if ($supplier === null) {
             throw new InvalidArgumentException(
-                "Falta config para '{$supplierCode}' en config/suppliers.php"
+                "Proveedor '{$supplierCode}' no encontrado en BD"
             );
         }
+
+        $config = $supplier->api_config ?? [];
 
         return new $class($config);
     }
