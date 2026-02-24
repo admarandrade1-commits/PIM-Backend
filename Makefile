@@ -1,4 +1,4 @@
-.PHONY: up down build logs shell migrate migrate-fresh seed reset reload test artisan import import-sync import-dry import-all horizon-status redis-cli pgadmin
+.PHONY: up down build logs shell migrate migrate-fresh seed reset reload test artisan import import-sync import-dry import-all horizon-status redis-cli pgadmin docs
 
 up:          ## Arranca los servicios en background
 	docker compose up -d
@@ -23,9 +23,6 @@ migrate-fresh: ## Reset completo de la BD
 
 seed:        ## Carga datos de prueba (seed.sql)
 	docker compose exec postgres psql -U pim -d pimcommerce -f /seed.sql
-
-reset:       ## Borra volúmenes y re-ejecuta init.sql (sin seed)
-	docker compose down -v && docker compose up -d
 
 reload:      ## Recarga workers de Octane sin reiniciar el contenedor
 	docker compose exec api php artisan octane:reload

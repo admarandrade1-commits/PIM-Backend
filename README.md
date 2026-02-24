@@ -6,7 +6,7 @@ Backend REST para gestión de información de productos (PIM) multi-proveedor, c
 
 | Tecnología | Uso |
 |-----------|-----|
-| PHP 8.4 + Laravel 10 | Framework |
+| PHP 8.4 + Laravel 12 | Framework |
 | Laravel Octane (RoadRunner) | Servidor de alta performance |
 | Laravel Horizon | Monitor y gestión de colas |
 | Redis | Cache + colas de jobs |
@@ -34,6 +34,7 @@ Servicios disponibles:
 - API → `http://localhost:3001`
 - Horizon → `http://localhost:3001/horizon`
 - pgAdmin (no se levanta por defecto, make pgadmin) → `http://localhost:5050`
+- scrub
 
 ## Variables de entorno
 
@@ -167,6 +168,101 @@ El scheduler lo detectará automáticamente en la siguiente ejecución. Sin toca
 ```bash
 make import-dry s=nuevo    # stats del feed sin escribir en BD
 make import-sync s=nuevo   # importación real sin cola (debug)
+```
+
+## Verificación completa del sistema
+
+Secuencia para comprobar que todo funciona desde cero.
+
+### 1. Infraestructura
+
+```bash
+make build && make up && make migrate
+
+docker compose ps
+
+# Redis responde
+make redis-cli
+> PING   # debe devolver PONG, luego exit
+
+# Horizon activo
+# → http://localhost:3001/horizon  (debe cargar el dashboard)
+```
+
+### 2. API — datos de prueba
+
+```bash
+# Cargar seed (20 productos de ejemplo)
+make seed
+
+# Listar productos
+curl http://localhost:3001/api/products
+
+# Detalle de un producto
+curl http://localhost:3001/api/products/1
+
+# Catálogo
+curl http://localhost:3001/api/brands
+curl http://localhost:3001/api/categories
+curl http://localhost:3001/api/suppliers
+```
+
+### 3. Configurar y probar Lamee
+
+Lamee ya existe en la BD tras `make seed` (con `is_active = false` y sin credenciales). Solo hay que activarlo con tus credenciales:
+
+```bash
+make pgadmin   # http://localhost:5050 — o usa psql directamente
+```
+
+```sql
+UPDATE suppliers
+SET
+    api_config       = '{"username": "tu_usuario", "password": "tu_password"}',
+    import_frequency = '0 * * * *',  -- cada hora; NULL = no agendar
+    is_active        = TRUE
+WHERE code = 'lamee';
+```
+
+**Probar el feed sin escribir en BD:**
+
+```bash
+make import-dry s=lamee
+# Muestra tabla con: total ofertas, con EAN, con stock, coste medio/min/max
+```
+
+**Importación real sin cola** (para debug):
+
+```bash
+make import-sync s=lamee
+# Logs en tiempo real:
+make logs   # o: docker compose logs -f worker
+```
+
+**Verificar que se escribieron ofertas:**
+
+```sql
+SELECT s.name, count(*), max(so.fetched_at)
+FROM supplier_offers so
+JOIN suppliers s ON s.id = so.supplier_id
+GROUP BY s.name;
+```
+
+**Encolar para que lo procese Horizon:**
+
+```bash
+make import s=lamee
+# Ver el job en http://localhost:3001/horizon → Jobs → Completed
+```
+
+### 4. Scheduler automático
+
+```bash
+# Ver qué tareas tiene programadas
+make artisan cmd="schedule:list"
+
+# Forzar una ejecución del scheduler ahora
+make artisan cmd="schedule:run --verbose"
 ```
 
 ## pgAdmin

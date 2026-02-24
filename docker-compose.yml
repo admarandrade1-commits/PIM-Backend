@@ -65,7 +65,6 @@ services:
     build:
       context: ./server
       dockerfile: Dockerfile
-    # Horizon (jobs) + Scheduler en un solo contenedor
     command: >
       sh -c "php artisan horizon &
              while true; do php artisan schedule:run --no-interaction; sleep 60; done"

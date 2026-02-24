@@ -18,7 +18,6 @@ use App\Services\Product\ProductService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -29,7 +28,7 @@ class ProductController extends Controller
         private readonly MediaService $mediaService,
     ) {}
 
-    public function index(Request $request): AnonymousResourceCollection
+    public function index(Request $request): JsonResponse
     {
         $query = Product::with([
             'translations',
@@ -78,9 +77,60 @@ class ProductController extends Controller
             $query->where('status', $status);
         }
 
-        $products = $query->orderBy('id')->get();
+        if ($ean = $request->query('ean')) {
+            $query->whereHas('variants', fn($q) => $q->where('barcode', $ean));
+        }
 
-        return ProductResource::collection($products);
+        if ($sku = $request->query('sku')) {
+            $query->where(function ($q) use ($sku): void {
+                $q->where('sku', 'ILIKE', "%{$sku}%")
+                  ->orWhereHas('variants', fn($v) => $v->where('sku', 'ILIKE', "%{$sku}%"));
+            });
+        }
+
+        if ($minPrice = $request->query('min_price')) {
+            $query->whereHas(
+                'variants.supplierOffers',
+                fn($q) => $q->where('is_winner', true)->where('cost', '>=', (float) $minPrice)
+            );
+        }
+
+        if ($maxPrice = $request->query('max_price')) {
+            $query->whereHas(
+                'variants.supplierOffers',
+                fn($q) => $q->where('is_winner', true)->where('cost', '<=', (float) $maxPrice)
+            );
+        }
+
+        if ($request->query('in_stock') === 'true') {
+            $query->whereHas(
+                'variants.supplierOffers',
+                fn($q) => $q->where('is_winner', true)->where('stock', '>', 0)
+            );
+        }
+
+        $perPage = min((int) ($request->query('per_page', 50)), 200);
+        $afterId = $request->query('after_id');
+
+        $total = (clone $query)->count();
+
+        if ($afterId !== null) {
+            $query->where('id', '>', (int) $afterId);
+        }
+
+        $products = $query->orderBy('id')->limit($perPage + 1)->get();
+
+        $hasMore    = $products->count() > $perPage;
+        $items      = $hasMore ? $products->take($perPage) : $products;
+        $nextCursor = $hasMore ? $items->last()->id : null;
+
+        return response()->json([
+            'data'        => ProductResource::collection($items),
+            'next_cursor' => $nextCursor,
+            'has_more'    => $hasMore,
+            'per_page'    => $perPage,
+            'total'       => $total,
+        ]);
     }
 
     public function show(string $id): ProductResource|JsonResponse

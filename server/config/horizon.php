@@ -54,7 +54,7 @@ return [
     'silenced'  => [],
     'metrics'   => ['trim_snapshots' => ['job' => 24, 'queue' => 24]],
     'fast_termination' => false,
-    'memory_limit' => 128,
+    'memory_limit' => 512,
     'middleware' => ['web'],
     'owner'      => env('HORIZON_OWNER', 'pim'),
 

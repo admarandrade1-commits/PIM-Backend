@@ -106,10 +106,12 @@ INSERT INTO category_translations (category_id, locale, name, slug) VALUES
 --   Ingram:   onTimePercent=96, incidentRate=2.1,  rating=4.5  → reliability=0.96
 --   TechData: onTimePercent=91, incidentRate=4.3,  rating=3.8  → reliability=0.91
 --   VIP:      onTimePercent=78, incidentRate=8.5,  rating=3.0  → reliability=0.78
-INSERT INTO suppliers (id, code, name, api_type, reliability, is_active) VALUES
-  (1, 'ingram',   'Ingram',    'rest_json', 0.96, TRUE),
-  (2, 'techdata', 'TechData',  'rest_json', 0.91, TRUE),
-  (3, 'vip',      'VIP',       'csv',       0.78, TRUE);
+INSERT INTO suppliers (id, code, name, api_type, api_config, reliability, is_active, import_frequency) VALUES
+  (1, 'ingram',   'Ingram',    'rest_json', '{}', 0.96, FALSE, NULL),
+  (2, 'techdata', 'TechData',  'rest_json', '{}', 0.91, FALSE, NULL),
+  (3, 'vip',      'VIP',       'csv',       '{}', 0.78, FALSE, NULL),
+  -- Lamee: credenciales vacías, activar con UPDATE tras make seed
+  (4, 'lamee',    'Lamee',     'rest_json', '{}', 1.00, FALSE, NULL);
 
 -- ============================================================
 -- 5. PRODUCTS  (20 productos)

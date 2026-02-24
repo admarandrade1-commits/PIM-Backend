@@ -57,7 +57,7 @@ class ImportSupplierJob implements ShouldQueue
 
         Log::channel('import')->info(
             "[{$this->supplierCode}] Fin: {$result['processed']} escritas, "
-            . "{$result['skipped']} sin match, {$totalTime}s total"
+            . "{$result['created']} creadas, {$result['skipped']} sin barcode, {$totalTime}s total"
         );
     }
 

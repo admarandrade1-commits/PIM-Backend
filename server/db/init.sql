@@ -166,9 +166,10 @@ CREATE TABLE suppliers (
   api_config     JSONB         NOT NULL DEFAULT '{}',
   rate_limit_rpm INTEGER,
   reliability    NUMERIC(3,2)  NOT NULL DEFAULT 1.00 CHECK (reliability >= 0.00 AND reliability <= 1.00),
-  is_active      BOOLEAN       NOT NULL DEFAULT TRUE,
-  created_at     TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
-  updated_at     TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+  is_active         BOOLEAN       NOT NULL DEFAULT TRUE,
+  import_frequency  VARCHAR(100)  NULL,
+  created_at        TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
+  updated_at        TIMESTAMPTZ   NOT NULL DEFAULT NOW(),
   CONSTRAINT uq_suppliers_code UNIQUE (code)
 );
 

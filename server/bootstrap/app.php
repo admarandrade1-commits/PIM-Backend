@@ -2,11 +2,10 @@
 
 use App\Jobs\ImportSupplierJob;
 use App\Models\Supplier;
+use Closure;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
-use Illuminate\Foundation\Configuration\Exceptions;
-use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -17,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         apiPrefix: 'api',
     )
-    ->withMiddleware(function (Middleware $middleware) {
+    ->withMiddleware(function (Closure $middleware) {
         //
     })
     ->withSchedule(function (Schedule $schedule) {
@@ -46,7 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->command('horizon:purge')
             ->dailyAt('05:00');
     })
-    ->withExceptions(function (Exceptions $exceptions) {
+    ->withExceptions(function (\Illuminate\Foundation\Exceptions\Handler $exceptions) {
         $exceptions->renderable(function (ModelNotFoundException $e) {
             $model = class_basename($e->getModel());
 
