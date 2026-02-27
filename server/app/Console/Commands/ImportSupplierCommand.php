@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Jobs\ImportSupplierJob;
-use App\Models\Supplier;
-use App\Services\Import\Connectors\ConnectorFactory;
+use Domains\Import\Connectors\ConnectorFactory;
+use Domains\Pricing\Models\Supplier;
 use Illuminate\Console\Command;
 
 class ImportSupplierCommand extends Command

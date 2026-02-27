@@ -1,0 +1,234 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domains\Product\Controllers;
+
+use App\Http\Controllers\Controller;
+use Carbon\Carbon;
+use Domains\Media\Services\MediaService;
+use Domains\Pricing\Repositories\Contracts\PriceHistoryRepositoryInterface;
+use Domains\Product\Resources\ProductResource;
+use Domains\Product\Services\ProductMergeService;
+use Domains\Product\Services\ProductSearchService;
+use Domains\Product\Services\ProductService;
+use Domains\Shared\Requests\Media\UploadMediaRequest;
+use Domains\Shared\Requests\Product\UpdateProductRequest;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
+use Spatie\RouteAttributes\Attributes\Get;
+use Spatie\RouteAttributes\Attributes\Patch;
+use Spatie\RouteAttributes\Attributes\Post;
+use Spatie\RouteAttributes\Attributes\Prefix;
+use Spatie\RouteAttributes\Attributes\Put;
+
+#[Prefix('products')]
+class ProductController extends Controller
+{
+    public function __construct(
+        private readonly ProductService $productService,
+        private readonly MediaService $mediaService,
+        private readonly ProductMergeService $mergeService,
+        private readonly ProductSearchService $searchService,
+        private readonly PriceHistoryRepositoryInterface $priceHistory,
+    ) {}
+
+    #[Get('/')]
+    #[OA\Get(
+        path: '/products',
+        operationId: 'listProducts',
+        summary: 'List products with pagination and optional filters',
+        tags: ['Products'],
+        parameters: [
+            new OA\Parameter(name: 'page', in: 'query', schema: new OA\Schema(type: 'integer', default: 1)),
+            new OA\Parameter(name: 'per_page', in: 'query', schema: new OA\Schema(type: 'integer', default: 50, maximum: 200)),
+            new OA\Parameter(name: 'search', in: 'query', description: 'Full-text search (Meilisearch)', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'status', in: 'query', schema: new OA\Schema(type: 'string', enum: ['active', 'inactive', 'draft'])),
+            new OA\Parameter(name: 'brand', in: 'query', description: 'Brand slug', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'category', in: 'query', description: 'Category slug', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'supplier', in: 'query', description: 'Supplier code', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'ean', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'sku', in: 'query', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'min_price', in: 'query', schema: new OA\Schema(type: 'number')),
+            new OA\Parameter(name: 'max_price', in: 'query', schema: new OA\Schema(type: 'number')),
+            new OA\Parameter(name: 'in_stock', in: 'query', schema: new OA\Schema(type: 'string', enum: ['true', 'false'])),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Paginated list', content: new OA\JsonContent(ref: '#/components/schemas/PaginatedProductResponse')),
+        ]
+    )]
+    public function index(Request $request): JsonResponse
+    {
+        $perPage = min((int) ($request->query('per_page', 50)), 200);
+        $page = max(1, (int) ($request->query('page', 1)));
+        $search = $request->query('search');
+
+        if ($search !== null && $search !== '') {
+            $result = $this->searchService->searchPaginated($search, $request->query(), $perPage, $page);
+        } else {
+            $result = $this->productService->listWithFilters($request->query(), $perPage, $page);
+        }
+
+        return response()->json([
+            'data' => ProductResource::collection($result['items']),
+            'page' => $result['page'],
+            'per_page' => $result['per_page'],
+            'total' => $result['total'],
+            'total_pages' => $result['total_pages'],
+            'has_more' => $result['has_more'],
+        ]);
+    }
+
+    #[Get('/{id}')]
+    #[OA\Get(
+        path: '/products/{id}',
+        operationId: 'showProduct',
+        summary: 'Get a product by ID',
+        tags: ['Products'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        responses: [
+            new OA\Response(response: 200, description: 'Product detail', content: new OA\JsonContent(ref: '#/components/schemas/Product')),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+        ]
+    )]
+    public function show(string $id): ProductResource
+    {
+        return new ProductResource($this->productService->findOrFail((int) $id));
+    }
+
+    #[Put('/{id}')]
+    #[OA\Put(
+        path: '/products/{id}',
+        operationId: 'updateProduct',
+        summary: 'Update a product',
+        tags: ['Products'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/UpdateProductRequest')),
+        responses: [
+            new OA\Response(response: 200, description: 'Updated product', content: new OA\JsonContent(ref: '#/components/schemas/Product')),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 422, description: 'Validation error'),
+        ]
+    )]
+    public function update(UpdateProductRequest $request, string $id): ProductResource
+    {
+        $product = $this->productService->update((int) $id, $request->validated());
+
+        return new ProductResource($product);
+    }
+
+    #[Get('/{id}/similar')]
+    #[OA\Get(
+        path: '/products/{id}/similar',
+        operationId: 'similarProducts',
+        summary: 'Find similar products (duplicate detection via Meilisearch)',
+        tags: ['Products'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        responses: [
+            new OA\Response(response: 200, description: 'Similar products list'),
+        ]
+    )]
+    public function similar(string $id): JsonResponse
+    {
+        $product = $this->productService->findOrFail((int) $id);
+        $hits = $this->searchService->findSimilar($product);
+
+        return response()->json(['data' => $hits]);
+    }
+
+    #[Post('/{sourceId}/merge/{targetId}')]
+    #[OA\Post(
+        path: '/products/{sourceId}/merge/{targetId}',
+        operationId: 'mergeProducts',
+        summary: 'Merge source product into target (source is deleted)',
+        tags: ['Products'],
+        parameters: [
+            new OA\Parameter(name: 'sourceId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'targetId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Merged successfully'),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 422, description: 'Cannot merge into itself', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+        ]
+    )]
+    public function merge(string $sourceId, string $targetId): JsonResponse
+    {
+        $mergedInto = $this->mergeService->merge((int) $sourceId, (int) $targetId);
+
+        return response()->json(['merged_into' => $mergedInto]);
+    }
+
+    #[Get('/{id}/price-history')]
+    #[OA\Get(
+        path: '/products/{id}/price-history',
+        operationId: 'priceHistory',
+        summary: 'Get price history for a product (last 15 records)',
+        tags: ['Products'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        responses: [
+            new OA\Response(response: 200, description: 'Price history records'),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+        ]
+    )]
+    public function priceHistory(string $id): JsonResponse
+    {
+        $this->productService->findOrFail((int) $id);
+
+        $data = $this->priceHistory->findByProduct((int) $id)->map(
+            fn ($record) => [
+                'date' => Carbon::parse($record->recorded_at)->locale('es')->isoFormat('DD MMM'),
+                'salePrice' => (float) $record->sale_price,
+                'costPrice' => (float) $record->cost_price,
+                'competitors' => $record->competitors ?? (object) [],
+            ]
+        );
+
+        return response()->json($data);
+    }
+
+    #[Post('/{id}/media')]
+    #[OA\Post(
+        path: '/products/{id}/media',
+        operationId: 'uploadMedia',
+        summary: 'Upload images for a product',
+        tags: ['Products'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        requestBody: new OA\RequestBody(required: true, content: new OA\MediaType(mediaType: 'multipart/form-data', schema: new OA\Schema(
+            properties: [new OA\Property(property: 'images[]', type: 'array', items: new OA\Items(type: 'string', format: 'binary'))]
+        ))),
+        responses: [
+            new OA\Response(response: 201, description: 'Uploaded media'),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+        ]
+    )]
+    public function uploadMedia(UploadMediaRequest $request, string $id): JsonResponse
+    {
+        $uploaded = $this->mediaService->uploadForProduct((int) $id, $request->file('images'));
+
+        return response()->json(['media' => $uploaded], 201);
+    }
+
+    #[Patch('/{id}/media/{mediaId}/cover')]
+    #[OA\Patch(
+        path: '/products/{id}/media/{mediaId}/cover',
+        operationId: 'setCoverMedia',
+        summary: 'Set a media item as the cover image',
+        tags: ['Products'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'mediaId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Updated media list'),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+        ]
+    )]
+    public function setCover(string $id, string $mediaId): JsonResponse
+    {
+        $media = $this->mediaService->setCover((int) $id, (int) $mediaId);
+
+        return response()->json(['media' => $media]);
+    }
+}

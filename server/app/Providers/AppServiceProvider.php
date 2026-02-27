@@ -4,11 +4,17 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\Services\Import\CsvParser;
-use App\Services\Import\ImportService;
-use App\Services\Media\MediaService;
-use App\Services\Product\ProductService;
-use App\Services\Product\SlugService;
+use Domains\Catalog\Services\AttributeDefinitionService;
+use Domains\Catalog\Services\BrandService;
+use Domains\Catalog\Services\CategoryService;
+use Domains\Import\Services\CsvParser;
+use Domains\Import\Services\ImportService;
+use Domains\Media\Services\MediaService;
+use Domains\Pricing\Services\SupplierService;
+use Domains\Product\Services\ProductMergeService;
+use Domains\Product\Services\ProductSearchService;
+use Domains\Product\Services\ProductService;
+use Domains\Product\Services\SlugService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -24,6 +30,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ImportService::class);
         $this->app->singleton(ProductService::class);
         $this->app->singleton(MediaService::class);
+        $this->app->singleton(BrandService::class);
+        $this->app->singleton(CategoryService::class);
+        $this->app->singleton(SupplierService::class);
+        $this->app->singleton(AttributeDefinitionService::class);
+        $this->app->singleton(ProductMergeService::class);
+        $this->app->singleton(ProductSearchService::class);
     }
 
     public function boot(): void

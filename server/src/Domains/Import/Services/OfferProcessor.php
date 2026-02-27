@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domains\Import\Services;
+
+use Domains\Catalog\Repositories\Contracts\BrandRepositoryInterface;
+use Domains\Catalog\Repositories\Contracts\CategoryRepositoryInterface;
+use Domains\Import\DTOs\NormalizedOffer;
+use Domains\Media\Repositories\Contracts\MediaRepositoryInterface;
+use Domains\Pricing\Repositories\Contracts\SupplierOfferRepositoryInterface;
+use Domains\Pricing\Repositories\Contracts\SupplierRepositoryInterface;
+use Domains\Product\Models\Product;
+use Domains\Product\Repositories\Contracts\ProductRepositoryInterface;
+use Domains\Product\Repositories\Contracts\VariantRepositoryInterface;
+use Domains\Shared\Repositories\Contracts\TranslationRepositoryInterface;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+
+class OfferProcessor
+{
+    public function __construct(
+        private readonly ProductRepositoryInterface $products,
+        private readonly VariantRepositoryInterface $variants,
+        private readonly SupplierOfferRepositoryInterface $supplierOffers,
+        private readonly BrandRepositoryInterface $brands,
+        private readonly CategoryRepositoryInterface $categories,
+        private readonly MediaRepositoryInterface $media,
+        private readonly TranslationRepositoryInterface $translations,
+        private readonly SupplierRepositoryInterface $suppliers,
+    ) {}
+
+    /**
+     * @param  NormalizedOffer[]  $offers
+     * @return array{processed: int, skipped: int, created: int}
+     */
+    public function process(string $supplierCode, array $offers): array
+    {
+        $supplier = $this->suppliers->findByCode($supplierCode);
+
+        if ($supplier === null) {
+            Log::channel('import')->error("[{$supplierCode}] Proveedor no encontrado en BD — abortando");
+
+            return ['processed' => 0, 'skipped' => count($offers), 'created' => 0];
+        }
+
+        $barcodes = collect($offers)
+            ->map(fn (NormalizedOffer $o) => $o->barcode)
+            ->filter()
+            ->unique()
+            ->values()
+            ->toArray();
+
+        $variantMap = $this->variants->mapBarcodeToId($barcodes);
+
+        $processed = 0;
+        $skipped = 0;
+        $created = 0;
+        $newProductIds = [];
+
+        $batches = array_chunk($offers, 500);
+        $batchNum = 0;
+        $totalBatches = count($batches);
+
+        foreach ($batches as $batch) {
+            $batchNum++;
+            Log::channel('import')->info("[{$supplierCode}] Batch {$batchNum}/{$totalBatches} ({$processed} escritas hasta ahora)");
+
+            DB::transaction(function () use ($batch, $supplier, &$variantMap, &$processed, &$skipped, &$created, &$newProductIds): void {
+                foreach ($batch as $offer) {
+                    if ($offer->barcode === null) {
+                        $skipped++;
+
+                        continue;
+                    }
+
+                    if (! isset($variantMap[$offer->barcode])) {
+                        $result = $this->createProductFromOffer($offer);
+                        $variantMap[$offer->barcode] = $result['variant_id'];
+
+                        if ($result['is_new']) {
+                            $newProductIds[] = $result['product_id'];
+                            $created++;
+                        }
+                    }
+
+                    $this->supplierOffers->upsert(
+                        $variantMap[$offer->barcode],
+                        $supplier->id,
+                        [
+                            'supplier_sku' => $offer->supplierSku,
+                            'cost' => $offer->cost,
+                            'price' => $offer->price,
+                            'currency' => $offer->currency,
+                            'stock' => $offer->stock,
+                            'delivery_days' => $offer->deliveryDays,
+                            'url' => $offer->url,
+                            'fetched_at' => now(),
+                        ]
+                    );
+
+                    $processed++;
+                }
+            });
+        }
+
+        if ($processed > 0) {
+            $affectedProductIds = $this->supplierOffers->recalculateWinners($supplier->id);
+
+            if (! empty($affectedProductIds)) {
+                $this->products->reindexForSearch(
+                    $affectedProductIds,
+                    ['translations', 'brand', 'variants.supplierOffers.supplier', 'categories.translations']
+                );
+            }
+        }
+
+        if ($newProductIds !== []) {
+            $this->products->reindexForSearch(
+                $newProductIds,
+                ['translations', 'brand', 'variants', 'categories.translations']
+            );
+        }
+
+        Log::channel('import')->info(
+            "[{$supplierCode}] Escritas: {$processed}, Creadas: {$created}, Sin barcode: {$skipped}"
+        );
+
+        return [
+            'processed' => $processed,
+            'skipped' => $skipped,
+            'created' => $created,
+        ];
+    }
+
+    /** @return array{product_id: int, variant_id: int, is_new: bool} */
+    private function createProductFromOffer(NormalizedOffer $offer): array
+    {
+        $sku = "EAN-{$offer->barcode}";
+
+        $product = $this->products->findBySku($sku);
+        $isNew = false;
+
+        if ($product === null) {
+            $product = $this->products->create([
+                'sku' => $sku,
+                'brand_id' => null,
+                'attributes' => [],
+                'pricing_mode' => 'auto',
+                'status' => 'draft',
+            ]);
+            $isNew = true;
+        }
+
+        if ($isNew) {
+            $name = $offer->name ?? $sku;
+            $this->translations->upsertProductTranslation(
+                $product->id,
+                'es',
+                $name,
+                $this->uniqueSlug($name)
+            );
+
+            $this->enrichProduct($product, $offer);
+        }
+
+        $variant = $this->variants->findByBarcode($offer->barcode);
+
+        if ($variant === null) {
+            $variant = $this->variants->create([
+                'product_id' => $product->id,
+                'sku' => $sku,
+                'barcode' => $offer->barcode,
+                'options' => null,
+                'attributes' => [],
+                'weight_grams' => $offer->weightKg !== null ? (int) round($offer->weightKg * 1000) : null,
+                'sort_order' => 0,
+                'status' => 'active',
+            ]);
+        }
+
+        return [
+            'product_id' => $product->id,
+            'variant_id' => $variant->id,
+            'is_new' => $isNew,
+        ];
+    }
+
+    private function enrichProduct(Product $product, NormalizedOffer $offer): void
+    {
+        if ($offer->brand !== null) {
+            $brandSlug = Str::slug($offer->brand);
+            $brand = $this->brands->findBySlug($brandSlug)
+                ?? $this->brands->create([
+                    'slug' => $brandSlug,
+                    'name' => $offer->brand,
+                    'is_active' => true,
+                ]);
+            $this->products->updateById($product->id, ['brand_id' => $brand->id]);
+        }
+
+        if ($offer->category !== null) {
+            $catCode = Str::slug($offer->category);
+            $category = $this->categories->findByCode($catCode)
+                ?? $this->categories->create([
+                    'code' => $catCode,
+                    'path' => $catCode,
+                    'depth' => 0,
+                    'sort_order' => 0,
+                    'is_active' => true,
+                ]);
+
+            $this->translations->upsertCategoryTranslation($category->id, 'es', $offer->category, $catCode);
+
+            if (! $this->categories->isProductAttached($category->id, $product->id)) {
+                $isPrimary = ! $this->categories->hasProductPrimaryCategory($product->id);
+                $this->categories->attachProduct($category->id, $product->id, $isPrimary);
+            }
+        }
+
+        if ($offer->imageUrl !== null) {
+            $mediaModel = $this->media->findByUrl($offer->imageUrl)
+                ?? $this->media->create([
+                    'url' => $offer->imageUrl,
+                    'type' => 'image',
+                    'file_name' => basename($offer->imageUrl),
+                    'mime_type' => 'image/jpeg',
+                    'file_size' => 0,
+                ]);
+
+            $this->media->attachToProduct($product->id, $mediaModel->id, true, 0);
+        }
+
+        if ($offer->platform !== null) {
+            $currentAttrs = $product->attributes ?? [];
+            $this->products->updateById($product->id, [
+                'attributes' => [...$currentAttrs, 'platform' => $offer->platform],
+            ]);
+        }
+    }
+
+    private function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name);
+        $slug = $base;
+        $i = 1;
+
+        while (DB::table('product_translations')->where('slug', $slug)->exists()) {
+            $slug = "{$base}-{$i}";
+            $i++;
+        }
+
+        return $slug;
+    }
+}

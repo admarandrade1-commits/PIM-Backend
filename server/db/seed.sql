@@ -5,6 +5,23 @@
 -- ============================================================
 
 -- ============================================================
+-- 0. LIMPIEZA (orden inverso a las FK)
+-- ============================================================
+TRUNCATE TABLE
+    price_history,
+    supplier_offers,
+    product_categories,
+    product_translations,
+    variants,
+    products,
+    category_translations,
+    categories,
+    suppliers,
+    attribute_definitions,
+    brands
+RESTART IDENTITY CASCADE;
+
+-- ============================================================
 -- 1. BRANDS  (15 marcas únicas extraídas de los productos)
 -- ============================================================
 INSERT INTO brands (id, name, slug, is_active) VALUES
@@ -99,7 +116,6 @@ INSERT INTO category_translations (category_id, locale, name, slug) VALUES
   (4, 'en', 'Monitors',     'monitors'),
   (4, 'fr', 'Moniteurs',    'moniteurs');
 
--- ============================================================
 -- 4. SUPPLIERS
 -- ============================================================
 -- Fiabilidades derivadas de los datos originales:
@@ -111,7 +127,9 @@ INSERT INTO suppliers (id, code, name, api_type, api_config, reliability, is_act
   (2, 'techdata', 'TechData',  'rest_json', '{}', 0.91, FALSE, NULL),
   (3, 'vip',      'VIP',       'csv',       '{}', 0.78, FALSE, NULL),
   -- Lamee: credenciales vacías, activar con UPDATE tras make seed
-  (4, 'lamee',    'Lamee',     'rest_json', '{}', 1.00, FALSE, NULL);
+  (4, 'lamee',    'Lamee',     'rest_json', '{"password":"Discoazul_33.","username":"pedidos@discoazul.com"}', 1.00, TRUE, '*/20 * * * *'), -- cada 20 minutos
+  -- Depau: URL pública con token, activar con UPDATE tras make seed
+  (5, 'depau',    'Depau',     'csv', '{"url":"https://www.depau.es/webservices/tarifa_completa/e11358dc-72c7-404d-ee2b-dd394d7fabdf/csv"}', 1.00, TRUE, '*/20 * * * *');
 
 -- ============================================================
 -- 5. PRODUCTS  (20 productos)

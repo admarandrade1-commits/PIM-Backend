@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Models\Brand;
-use App\Services\Product\SlugService;
+use Domains\Catalog\Models\Brand;
+use Domains\Product\Services\SlugService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

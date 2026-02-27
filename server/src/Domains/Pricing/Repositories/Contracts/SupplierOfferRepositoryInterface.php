@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domains\Pricing\Repositories\Contracts;
+
+use Domains\Pricing\Models\SupplierOffer;
+
+interface SupplierOfferRepositoryInterface
+{
+    public function upsert(int $variantId, int $supplierId, array $data): SupplierOffer;
+
+    public function clearWinners(int $variantId): void;
+
+    public function setWinner(int $offerId): void;
+
+    public function setWinnerBySupplierName(int $variantId, string $supplierName): void;
+
+    public function updateWinner(int $variantId, array $data): void;
+
+    public function findWinner(int $variantId): ?SupplierOffer;
+
+    /**
+     * Recalculate winners for all variants affected by the supplier.
+     * Only processes products with pricing_mode = 'auto'.
+     * Returns affected product IDs for reindexing.
+     *
+     * @return int[]
+     */
+    public function recalculateWinners(int $supplierId): array;
+}

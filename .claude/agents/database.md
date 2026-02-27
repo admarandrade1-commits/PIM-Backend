@@ -8,14 +8,15 @@ model: sonnet
 Eres un experto en bases de datos especializado en el proyecto PIM Smartcommerce.
 
 ## Stack de base de datos
-- **Motor**: PostgreSQL 16 Alpine (via Docker)
-- **ORM**: Eloquent (Laravel 10) con `$casts` para JSONB
+- **Motor**: PostgreSQL 16 Alpine (via Docker — `pim-backend-postgres-1`)
+- **ORM**: Eloquent (Laravel 12 / PHP 8.4) con `$casts` para JSONB
 - **Puerto**: 5432 (expuesto en el host)
 - **Credenciales dev**: DB=pimcommerce, USER=pim, PASSWORD=pim_dev_2024
 - **Schema fuente de verdad**: `server/db/init.sql`
-- **Seed (20 productos)**: `server/db/seed.sql`
+- **Seed**: `server/db/seed.sql`
+- **Modelos**: `server/src/Domains/{Domain}/Models/` (namespace `Domains\`)
 
-## Esquema v2 — 13 tablas relacionales
+## Esquema — 13 tablas
 
 ### `brands`
 ```sql
@@ -23,6 +24,8 @@ CREATE TABLE brands (
     id         SERIAL PRIMARY KEY,
     name       VARCHAR(100) NOT NULL UNIQUE,
     slug       VARCHAR(100) NOT NULL UNIQUE,
+    logo_url   VARCHAR(500),
+    is_active  BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -32,23 +35,21 @@ CREATE TABLE brands (
 ```sql
 CREATE TABLE products (
     id           SERIAL PRIMARY KEY,
-    sku          VARCHAR(100) UNIQUE NOT NULL,   -- modelo base (no el SKU vendible)
     brand_id     INTEGER REFERENCES brands(id) ON DELETE SET NULL,
-    attributes   JSONB NOT NULL DEFAULT '{}',    -- specs del producto (RAM, color, etc.)
+    sku          VARCHAR(100) UNIQUE NOT NULL,
+    attributes   JSONB NOT NULL DEFAULT '{}',
     pricing_mode VARCHAR(10) NOT NULL DEFAULT 'auto' CHECK (pricing_mode IN ('auto','manual')),
     status       VARCHAR(10) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','inactive')),
     created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
-- **`pricing_mode`**: 'auto' (worker elige winner) | 'manual' (admin elige winner)
-- **`status`**: 'draft' | 'active' | 'inactive' (no hay ENUM)
 
 ### `product_translations` — ⚠️ PK COMPUESTA
 ```sql
 CREATE TABLE product_translations (
     product_id        INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
-    locale            VARCHAR(10) NOT NULL,   -- 'es', 'en', 'fr'
+    locale            VARCHAR(10) NOT NULL,
     name              VARCHAR(255) NOT NULL,
     slug              VARCHAR(255),
     description       TEXT,
@@ -56,23 +57,24 @@ CREATE TABLE product_translations (
     PRIMARY KEY (product_id, locale)
 );
 ```
-> **CRÍTICO**: PK compuesta — Eloquent NO soporta `.save()` ni `.update()` en instancias.
-> Usar siempre: `ProductTranslation::where('product_id',$id)->where('locale',$loc)->update([...])`
+> CRÍTICO: NUNCA usar `.save()` ni `.update()` en instancias Eloquent.
+> Usar: `ProductTranslation::where('product_id',$id)->where('locale','es')->update([...])`
 
 ### `variants` — SKU vendible
 ```sql
 CREATE TABLE variants (
     id           SERIAL PRIMARY KEY,
     product_id   INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
-    sku          VARCHAR(100) UNIQUE NOT NULL,   -- SKU vendible (EAN asociado)
-    barcode      VARCHAR(100),                   -- EAN/UPC
-    options      JSONB NOT NULL DEFAULT '{}',    -- {color:'red', size:'XL'}
-    attributes   JSONB NOT NULL DEFAULT '{}',    -- specs propias de la variante
+    sku          VARCHAR(100) UNIQUE NOT NULL,
+    barcode      VARCHAR(100),
+    options      JSONB NOT NULL DEFAULT '{}',
+    attributes   JSONB NOT NULL DEFAULT '{}',
     weight_grams INTEGER,
     status       VARCHAR(10) NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
     created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+CREATE UNIQUE INDEX idx_variants_barcode_unique ON variants(barcode) WHERE barcode IS NOT NULL;
 ```
 
 ### `variant_translations` — ⚠️ PK COMPUESTA
@@ -80,7 +82,7 @@ CREATE TABLE variants (
 CREATE TABLE variant_translations (
     variant_id   INTEGER NOT NULL REFERENCES variants(id) ON DELETE CASCADE,
     locale       VARCHAR(10) NOT NULL,
-    name         VARCHAR(255),   -- NULL = hereda del producto
+    name         VARCHAR(255),
     description  TEXT,
     PRIMARY KEY (variant_id, locale)
 );
@@ -92,12 +94,14 @@ CREATE TABLE categories (
     id         SERIAL PRIMARY KEY,
     parent_id  INTEGER REFERENCES categories(id) ON DELETE SET NULL,
     slug       VARCHAR(255) NOT NULL UNIQUE,
-    path       ltree,                            -- extensión ltree para árbol
+    path       ltree,
+    depth      INTEGER NOT NULL DEFAULT 0,
+    is_active  BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
-- Requiere extensión `ltree` (`CREATE EXTENSION IF NOT EXISTS ltree`)
+> La columna `ltree` NO se puede crear con Blueprint. Usar `DB::statement()`.
 
 ### `category_translations` — ⚠️ PK COMPUESTA
 ```sql
@@ -105,6 +109,7 @@ CREATE TABLE category_translations (
     category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
     locale      VARCHAR(10) NOT NULL,
     name        VARCHAR(255) NOT NULL,
+    slug        VARCHAR(255),
     description TEXT,
     PRIMARY KEY (category_id, locale)
 );
@@ -123,12 +128,17 @@ CREATE TABLE product_categories (
 ### `suppliers`
 ```sql
 CREATE TABLE suppliers (
-    id          SERIAL PRIMARY KEY,
-    name        VARCHAR(100) NOT NULL UNIQUE,
-    slug        VARCHAR(100) NOT NULL UNIQUE,
-    reliability NUMERIC(3,2),                   -- 0.00–1.00
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    id               SERIAL PRIMARY KEY,
+    code             VARCHAR(50) NOT NULL UNIQUE,
+    name             VARCHAR(100) NOT NULL,
+    api_type         VARCHAR(50) NOT NULL DEFAULT 'csv',
+    api_config       JSONB NOT NULL DEFAULT '{}',
+    rate_limit_rpm   INTEGER,
+    reliability      NUMERIC(3,2),
+    is_active        BOOLEAN NOT NULL DEFAULT TRUE,
+    import_frequency VARCHAR(100),
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
 
@@ -138,39 +148,41 @@ CREATE TABLE supplier_offers (
     id            SERIAL PRIMARY KEY,
     variant_id    INTEGER NOT NULL REFERENCES variants(id) ON DELETE CASCADE,
     supplier_id   INTEGER NOT NULL REFERENCES suppliers(id) ON DELETE CASCADE,
+    supplier_sku  VARCHAR(100),
     cost          NUMERIC(10,2) NOT NULL,
-    price         NUMERIC(10,2),                -- PVP sugerido por el proveedor
+    price         NUMERIC(10,2),
     stock         INTEGER NOT NULL DEFAULT 0,
     delivery_days INTEGER,
     is_winner     BOOLEAN NOT NULL DEFAULT FALSE,
-    score         NUMERIC(5,4),                 -- score calculado por worker auto
+    score         NUMERIC(5,4),
+    url           VARCHAR(500),
+    last_seen_at  TIMESTAMPTZ,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (variant_id, supplier_id)
 );
 ```
-- `is_winner = TRUE` = precio y stock activo visible al frontend
-- Solo debe haber 1 winner por variante a la vez
-- En modo 'auto': el worker calcula `score` y pone `is_winner`
-- En modo 'manual': el admin elige directamente el winner
+- `is_winner = TRUE` = precio activo visible al frontend. Solo 1 winner por variante.
 
 ### `attribute_definitions`
 ```sql
 CREATE TABLE attribute_definitions (
-    code    VARCHAR(100) PRIMARY KEY,
-    name    JSONB NOT NULL DEFAULT '{}',   -- {"es":"Color","en":"Color","fr":"Couleur"}
-    type    VARCHAR(50) NOT NULL,          -- 'text','number','boolean','select'
-    options JSONB NOT NULL DEFAULT '[]',  -- [{"code":"red","name":{"es":"Rojo","en":"Red"}}]
+    code       VARCHAR(100) PRIMARY KEY,
+    name       JSONB NOT NULL DEFAULT '{}',
+    type       VARCHAR(50) NOT NULL,
+    options    JSONB NOT NULL DEFAULT '[]',
+    sort_order INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```
+> Eloquent: `protected $primaryKey = 'code'`, `$keyType = 'string'`, `$incrementing = false`
 
 ### `media`
 ```sql
 CREATE TABLE media (
     id         SERIAL PRIMARY KEY,
-    url        VARCHAR(500) NOT NULL,       -- /uploads/images/{product_id}/filename.jpg
+    url        VARCHAR(500) NOT NULL,
     file_name  VARCHAR(255),
     mime_type  VARCHAR(100),
     size_bytes INTEGER,
@@ -184,72 +196,83 @@ CREATE TABLE product_media (
     id         SERIAL PRIMARY KEY,
     product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
     media_id   INTEGER NOT NULL REFERENCES media(id) ON DELETE CASCADE,
-    variant_id INTEGER REFERENCES variants(id) ON DELETE SET NULL,  -- NULL = global
+    variant_id INTEGER REFERENCES variants(id) ON DELETE SET NULL,
     is_cover   BOOLEAN NOT NULL DEFAULT FALSE,
     sort_order INTEGER NOT NULL DEFAULT 0,
     UNIQUE (product_id, media_id)
 );
 ```
 
-## Modelos Eloquent actuales
-
-```
-server/app/Models/
-├── Product.php           → brand(), translations(), variants(), categories(), media()
-├── ProductTranslation.php → protected $primaryKey = ['product_id', 'locale']
-├── Brand.php
-├── Category.php
-├── CategoryTranslation.php → protected $primaryKey = ['category_id', 'locale']
-├── Supplier.php
-├── SupplierOffer.php     → variant(), supplier()
-├── Variant.php           → product(), translations(), supplierOffers()
-├── VariantTranslation.php → protected $primaryKey = ['variant_id', 'locale']
-├── Media.php
-└── AttributeDefinition.php → protected $primaryKey = 'code'; $keyType = 'string'; $incrementing = false
+### `price_history`
+```sql
+CREATE TABLE price_history (
+    id          SERIAL PRIMARY KEY,
+    product_id  INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    cost_price  NUMERIC(10,2),
+    sale_price  NUMERIC(10,2),
+    competitors JSONB DEFAULT '{}',
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 ```
 
 ## Índices clave
+
 ```sql
--- Búsquedas frecuentes
 CREATE INDEX idx_products_status ON products(status);
 CREATE INDEX idx_products_brand ON products(brand_id);
 CREATE INDEX idx_variants_product ON variants(product_id);
 CREATE INDEX idx_supplier_offers_variant ON supplier_offers(variant_id);
 CREATE INDEX idx_supplier_offers_winner ON supplier_offers(variant_id) WHERE is_winner = TRUE;
 CREATE INDEX idx_product_media_product ON product_media(product_id);
--- JSONB
+
+-- Requieren DB::statement() — Blueprint no soporta GIN/GIST
 CREATE INDEX idx_products_attributes_gin ON products USING GIN(attributes);
+CREATE INDEX idx_categories_path_gist ON categories USING GIST(path);
 ```
 
-## Setup Docker
-```bash
-docker compose up -d postgres      # Solo base de datos
-docker compose up -d               # Toda la stack (postgres + api Laravel)
-npm run db:reset                   # Eliminar volumen y reiniciar con seed fresco
+## Modelos Eloquent (namespaces DDD)
+
+```
+Domains\Product\Models\
+├── Product.php             brand(), translations(), variants(), categories(), media(), Searchable
+├── ProductTranslation.php  PK compuesta [product_id, locale]
+├── Variant.php             product(), supplierOffers(), translations()
+└── VariantTranslation.php  PK compuesta [variant_id, locale]
+
+Domains\Catalog\Models\
+├── Brand.php               products()
+├── Category.php            translations(), products()
+├── CategoryTranslation.php PK compuesta [category_id, locale]
+└── AttributeDefinition.php PK string 'code'
+
+Domains\Pricing\Models\
+├── Supplier.php            offers()
+├── SupplierOffer.php       variant(), supplier()
+└── PriceHistory.php        product()
+
+Domains\Media\Models\
+└── Media.php               products()
 ```
 
-## Convenciones importantes
-- **Naming en inglés** (v2): `brands.name`, `products.status`, `supplier_offers.cost`, etc.
-- **PK compuestas**: `product_translations`, `category_translations`, `variant_translations` — usar query builder para updates
-- **Precio activo**: `supplier_offers WHERE is_winner = TRUE` (solo 1 por variante)
-- **Stock visible**: el stock del winner = stock del producto para el frontend
-- **JSONB `attributes`**: specs del producto (RAM, color, etc.) — datos que varían por categoría
-- **JSONB `attribute_definitions.name`**: multiidioma `{"es":"Color","en":"Color","fr":"Couleur"}`
-- Los cambios de esquema futuros se hacen con **migraciones Laravel** (no editando init.sql directamente en producción)
+## Convenciones de migraciones
 
-## Dominio de datos del PIM
-- **products**: modelo base sin precio/stock directo. Agrupa variantes bajo un mismo modelo
-- **variants**: unidad vendible con SKU propio, EAN, opciones (color/talla) y specs propias
-- **supplier_offers**: precio, coste y stock por proveedor+variante. El winner es el precio activo
-- **product_translations**: nombre/descripción en es/en/fr
-- **media + product_media**: imágenes con cover flag y sort order, opcionales por variante
-- **categories**: árbol con ltree, un producto puede estar en múltiples categorías (is_primary marca la principal)
-- **attribute_definitions**: catálogo de atributos normalizados con opciones multiidioma
+```php
+// ltree, GIN, GIST, CHECK — NUNCA con Blueprint
+DB::statement("ALTER TABLE categories ADD COLUMN path ltree");
+DB::statement("CREATE INDEX idx_categories_path ON categories USING GIST(path)");
+DB::statement("CREATE INDEX idx_products_attrs ON products USING GIN(attributes)");
+
+// Siempre incluir down()
+public function down(): void
+{
+    Schema::dropIfExists('mi_tabla');
+}
+```
 
 ## Directrices de diseño
-- Diseña esquemas normalizados pero pragmáticos
-- Índices GIN para búsquedas JSONB frecuentes
-- Piensa en escalabilidad: catálogos de 10K-500K productos
-- Paginación obligatoria para cualquier query de listado grande
-- Para búsquedas full-text: `ILIKE` para tablas pequeñas, `tsvector` a escala
-- Al proponer migraciones, incluir siempre el rollback (`down()`)
+- `NUMERIC(10,2)` para precios — nunca `FLOAT`
+- `TIMESTAMPTZ` para timestamps — nunca `TIMESTAMP`
+- Paginación obligatoria en todas las queries de listado grande
+- Catálogos de 10K-500K productos: índices en columnas de filtro frecuente
+- Búsquedas full-text: Meilisearch (Scout) para productos, `ILIKE` para tablas pequeñas
+- Al proponer migraciones, incluir siempre el método `down()`

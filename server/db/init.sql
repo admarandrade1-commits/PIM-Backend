@@ -93,7 +93,7 @@ CREATE TABLE variants (
 );
 
 CREATE INDEX idx_variants_product_id ON variants(product_id);
-CREATE INDEX idx_variants_barcode ON variants(barcode) WHERE barcode IS NOT NULL;
+CREATE UNIQUE INDEX uq_variants_barcode ON variants(barcode) WHERE barcode IS NOT NULL;
 CREATE INDEX idx_variants_options ON variants USING GIN (options) WHERE options IS NOT NULL;
 CREATE INDEX idx_variants_attributes ON variants USING GIN (attributes) WHERE attributes IS NOT NULL;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\Supplier;
+use Domains\Pricing\Models\Supplier;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -20,7 +20,7 @@ class ImportTest extends TestCase
             "sku,name,costPrice,stock,brand\nSKU001,Producto 1,10.00,5,MarcaA"
         );
 
-        $response = $this->postJson('/api/imports/products/upload', [
+        $response = $this->postJson('/api/import/upload-csv', [
             'file' => $file,
         ]);
 
@@ -32,7 +32,7 @@ class ImportTest extends TestCase
     {
         $file = UploadedFile::fake()->create('document.pdf', 100);
 
-        $response = $this->postJson('/api/imports/products/upload', [
+        $response = $this->postJson('/api/import/upload-csv', [
             'file' => $file,
         ]);
 
@@ -45,10 +45,10 @@ class ImportTest extends TestCase
 
         $csvContent = "sku,name,costPrice,stock,brand\nSKU001,Producto 1,10.00,5,MarcaA";
         $file       = UploadedFile::fake()->createWithContent('products.csv', $csvContent);
-        $upload     = $this->postJson('/api/imports/products/upload', ['file' => $file]);
+        $upload     = $this->postJson('/api/import/upload-csv', ['file' => $file]);
         $filename   = $upload->json('filename');
 
-        $response = $this->postJson('/api/imports/products', [
+        $response = $this->postJson('/api/import/products', [
             'filename'    => $filename,
             'supplier_id' => $supplier->id,
             'locale'      => 'es',
@@ -73,7 +73,7 @@ class ImportTest extends TestCase
     {
         $supplier = Supplier::factory()->create();
 
-        $response = $this->postJson('/api/imports/products', [
+        $response = $this->postJson('/api/import/products', [
             'filename'    => 'nonexistent_file.csv',
             'supplier_id' => $supplier->id,
             'mappings'    => [

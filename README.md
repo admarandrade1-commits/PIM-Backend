@@ -284,7 +284,6 @@ Octane mantiene la app en memoria. Para propagar cambios:
 | Código PHP | `docker cp server/app/X.php pimcommerce-api-1:/app/app/X.php` |
 | Config / rutas | `make reload` |
 | `Dockerfile` / `composer.json` | `make build` |
-| Reset de BD | `make reset` |
 
 **Hot-swap** de un archivo PHP:
 ```bash

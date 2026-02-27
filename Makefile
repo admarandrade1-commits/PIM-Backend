@@ -1,4 +1,4 @@
-.PHONY: up down build logs shell migrate migrate-fresh seed reset reload test artisan import import-sync import-dry import-all horizon-status redis-cli pgadmin docs
+.PHONY: up down build logs shell migrate migrate-fresh seed reset reload test artisan import import-sync import-dry import-all horizon-status redis-cli pgadmin docs search-index search-reset
 
 up:          ## Arranca los servicios en background
 	docker compose up -d
@@ -7,7 +7,7 @@ down:        ## Para y elimina contenedores y volúmenes
 	docker compose down -v
 
 build:       ## Rebuild de la imagen y arranca
-	docker compose build && docker compose up -d
+	docker compose build --no-cache && docker compose up -d
 
 logs:        ## Logs en tiempo real del API
 	docker compose logs -f api
@@ -18,7 +18,7 @@ shell:       ## Bash dentro del contenedor API
 migrate:     ## Ejecuta migraciones pendientes
 	docker compose exec api php artisan migrate
 
-migrate-fresh: ## Reset completo de la BD
+reset:       ## Resetea la BD completa y recarga el seed
 	docker compose exec api php artisan migrate:fresh
 
 seed:        ## Carga datos de prueba (seed.sql)
@@ -53,3 +53,18 @@ redis-cli:   ## Consola Redis interactiva
 
 pgadmin:     ## Levanta pgAdmin (solo cuando lo necesites)
 	docker compose --profile debug up -d pgadmin
+
+search-index: ## Indexar los productos en Meilisearch
+	docker compose exec api php artisan scout:import "Domains\Product\Models\Product"
+
+search-reset: ## Resetear y reindexar Meilisearch (incluye sync de settings)
+	docker compose exec api php artisan scout:sync-index-settings
+	docker compose exec api php artisan scout:flush "Domains\Product\Models\Product"
+	docker compose exec api php artisan scout:import "Domains\Product\Models\Product"
+
+horizon-reset:  ## Resetea Horizon completo (jobs, failed, métricas, logs)
+	docker compose exec api php artisan queue:flush
+	docker compose exec api php artisan horizon:clear
+	docker compose exec api php artisan horizon:terminate
+	docker compose exec redis redis-cli FLUSHDB
+	docker compose restart worker

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
-use App\Services\Import\Connectors\ConnectorFactory;
-use App\Services\Import\OfferProcessor;
+use Domains\Import\Connectors\ConnectorFactory;
+use Domains\Import\Services\OfferProcessor;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -18,8 +18,8 @@ class ImportSupplierJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public int $timeout = 300; // 5 min
-    public int $tries   = 2;
+    public int $timeout = 600;
+    public int $tries   = 3;
 
     public function __construct(
         public readonly string $supplierCode,

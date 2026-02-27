@@ -8,207 +8,249 @@ model: sonnet
 Eres un experto en desarrollo backend PHP con Laravel especializado en el proyecto PIM Smartcommerce.
 
 ## Stack tecnológico
-- **Framework**: Laravel 10 (PHP 8.2)
+- **Framework**: Laravel 12 (PHP 8.4)
 - **Base de datos**: PostgreSQL 16 con JSONB y extensión ltree
+- **Search**: Meilisearch via Laravel Scout
+- **Queue**: Laravel Horizon + Redis
+- **API doc**: L5-Swagger en `/api/docs`
+- **Rutas**: `spatie/laravel-route-attributes` — PHP 8 attributes, NO routes/api.php
 - **ORM**: Eloquent con `$casts` para JSONB y booleanos
-- **Ejecución**: Docker — `php artisan serve --host=0.0.0.0 --port=3001` dentro del contenedor
-- **Build**: `docker compose build api && docker compose up -d api`
-- **Gestor de paquetes**: Composer 2
+- **Ejecución**: Docker — contenedor `pim-backend-api-1` en puerto 3001
 
-> **IMPORTANTE**: PHP local NO tiene `pdo_pgsql`. El backend SIEMPRE debe ejecutarse en Docker.
-> Para hot-swap de archivos PHP sin rebuild: `docker cp server/app/X.php pimcommerce-api-1:/app/app/X.php`
-> Rebuild completo solo necesario cuando cambia `Dockerfile` o `composer.json`.
+> **IMPORTANTE**: PHP local NO tiene `pdo_pgsql`. Todo SIEMPRE corre en Docker.
+> Hot-swap sin rebuild: `docker cp server/src/ pim-backend-api-1:/app/src/`
+> Rebuild solo cuando cambia `Dockerfile` o `composer.json`.
 
-## Estructura de archivos del backend (`server/`)
+## Estructura DDD (`server/`)
 
 ```
 server/
+├── src/Domains/              ← Namespace PSR-4: Domains\ → src/Domains/
+│   ├── Product/
+│   │   ├── Controllers/ProductController.php    ← #[Prefix('products')]
+│   │   ├── Services/{ProductService,ProductSearchService,ProductMergeService,SlugService}.php
+│   │   ├── Repositories/Contracts/{Product,Variant}RepositoryInterface.php
+│   │   ├── Repositories/Eloquent/Eloquent{Product,Variant}Repository.php
+│   │   ├── Models/{Product,Variant,ProductTranslation,VariantTranslation}.php
+│   │   └── Resources/ProductResource.php
+│   ├── Catalog/
+│   │   ├── Controllers/{Brand,Category,AttributeDefinition}Controller.php
+│   │   ├── Services/{Brand,Category,AttributeDefinition}Service.php
+│   │   ├── Repositories/Contracts/{Brand,Category,AttributeDefinition}RepositoryInterface.php
+│   │   ├── Repositories/Eloquent/Eloquent{Brand,Category,AttributeDefinition}Repository.php
+│   │   └── Models/{Brand,Category,CategoryTranslation,AttributeDefinition}.php
+│   ├── Pricing/
+│   │   ├── Controllers/SupplierController.php
+│   │   ├── Services/SupplierService.php
+│   │   ├── Repositories/Contracts/{Supplier,SupplierOffer,PriceHistory}RepositoryInterface.php
+│   │   ├── Repositories/Eloquent/Eloquent{Supplier,SupplierOffer,PriceHistory}Repository.php
+│   │   └── Models/{Supplier,SupplierOffer,PriceHistory}.php
+│   ├── Import/
+│   │   ├── Controllers/ImportController.php     ← #[Prefix('import')]
+│   │   ├── Services/{ImportService,OfferProcessor,CsvParser}.php
+│   │   ├── Connectors/{ConnectorInterface,ConnectorFactory,LameeConnector,DepauConnector}.php
+│   │   └── DTOs/{NormalizedOffer,ImportResultDTO}.php
+│   ├── Media/
+│   │   ├── Services/MediaService.php
+│   │   ├── Repositories/Contracts/MediaRepositoryInterface.php
+│   │   ├── Repositories/Eloquent/EloquentMediaRepository.php
+│   │   └── Models/Media.php
+│   └── Shared/
+│       ├── Repositories/Contracts/TranslationRepositoryInterface.php
+│       ├── Repositories/Eloquent/EloquentTranslationRepository.php
+│       ├── Requests/Product/UpdateProductRequest.php
+│       ├── Requests/Import/{UploadCsv,ImportProducts}Request.php
+│       ├── Requests/Media/UploadMediaRequest.php
+│       └── OpenApi/Schemas/{Product,PaginatedProductResponse,MediaItem,SupplierPricingItem,ErrorResponse}.php
 ├── app/
-│   ├── Http/
-│   │   ├── Controllers/Api/
-│   │   │   ├── ProductController.php         ← CRUD productos + upload media
-│   │   │   ├── ImportController.php          ← Upload CSV + importación a BD
-│   │   │   ├── AttributeDefinitionController.php
-│   │   │   ├── BrandController.php
-│   │   │   ├── CategoryController.php
-│   │   │   └── SupplierController.php
-│   │   └── Resources/
-│   │       └── ProductResource.php           ← Mapper DB→Frontend (CRÍTICO)
-│   ├── Models/
-│   │   ├── Product.php                       ← brand(), translations(), variants(), categories(), media()
-│   │   ├── ProductTranslation.php            ← PK compuesta [product_id, locale]
-│   │   ├── Brand.php
-│   │   ├── Category.php
-│   │   ├── CategoryTranslation.php           ← PK compuesta [category_id, locale]
-│   │   ├── Supplier.php
-│   │   ├── SupplierOffer.php                 ← is_winner=true = precio activo
-│   │   ├── Variant.php
-│   │   ├── VariantTranslation.php            ← PK compuesta [variant_id, locale]
-│   │   ├── Media.php                         ← tabla media (imágenes)
-│   │   ├── PriceHistory.php                  ← historial de precios (futuro)
-│   │   └── AttributeDefinition.php
+│   ├── Console/Commands/                   ← Artisan (App\Console\Commands\*)
+│   ├── Jobs/ImportSupplierJob.php          ← Queue job (App\Jobs\*)
+│   ├── Models/User.php                     ← Auth — NO mover (App\Models\User)
 │   └── Providers/
-│       └── AppServiceProvider.php            ← JsonResource::withoutWrapping()
-├── db/
-│   ├── init.sql                              ← Schema SQL v2 (13 tablas)
-│   └── seed.sql                              ← 20 productos seed v2
-├── routes/
-│   └── api.php                               ← Todas las rutas API
-├── public/uploads/                           ← Imágenes subidas (vol Docker)
-├── Dockerfile                                ← php:8.2-cli + pdo_pgsql + gd
-└── .env                                      ← Config local
+│       ├── AppServiceProvider.php          ← Singletons de servicios Domains\*
+│       └── RepositoryServiceProvider.php   ← Bindings interface → implementación
+├── bootstrap/
+│   ├── app.php                             ← withRouting, withSchedule, withExceptions
+│   └── providers.php                       ← Incluye RouteAttributesServiceProvider
+├── config/
+│   ├── route-attributes.php                ← namespace:'Domains\\', prefix:'api', middleware:'api'
+│   └── l5-swagger.php                      ← routes.api:'api/docs', annotations:[src/Domains,app]
+└── routes/api.php                          ← VACÍO — solo comentario explicativo
 ```
+
+## Cómo añadir un nuevo endpoint
+
+1. **Controller** con route attributes:
+```php
+namespace Domains\MiDominio\Controllers;
+
+use App\Http\Controllers\Controller;
+use Spatie\RouteAttributes\Attributes\Get;
+use Spatie\RouteAttributes\Attributes\Post;
+use Spatie\RouteAttributes\Attributes\Prefix;
+
+#[Prefix('mi-recurso')]
+class MiController extends Controller
+{
+    #[Get('/')]
+    public function index(): JsonResponse { ... }
+
+    #[Post('/')]
+    public function store(MiRequest $request): JsonResponse { ... }
+}
+```
+
+2. **Hot-swap** al container:
+```bash
+docker cp server/src/ pim-backend-api-1:/app/src/
+docker exec pim-backend-api-1 php artisan route:list --path=api/mi-recurso
+```
+
+3. **Registrar** el servicio/binding en providers si es nuevo.
 
 ## Endpoints API actuales
 
 | Método | Ruta | Controller | Descripción |
 |--------|------|-----------|-------------|
-| GET | `/api/products` | `ProductController@index` | Lista con filtros: `search`, `brand`, `category`, `supplier`, `status` |
-| GET | `/api/products/{id}` | `ProductController@show` | Detalle completo (traducciones, variantes, media) |
-| PUT | `/api/products/{id}` | `ProductController@update` | Actualización parcial. Acepta: `status`, `pricing_mode`, `attributes`, `descriptions{locale:{title,description}}`, `winner_supplier_name` |
-| POST | `/api/products/{id}/media` | `ProductController@uploadMedia` | Upload de imágenes (multipart, `images[]`, max 10 archivos, 5MB c/u, jpeg/png/webp) |
+| GET | `/api/products` | `ProductController@index` | Lista paginada + filtros (search, brand, category, supplier, status, ean, sku, min/max_price, in_stock) |
+| GET | `/api/products/{id}` | `ProductController@show` | Detalle completo |
+| PUT | `/api/products/{id}` | `ProductController@update` | Actualización parcial (status, pricing_mode, attributes, descriptions, winner_supplier_name) |
+| GET | `/api/products/{id}/similar` | `ProductController@similar` | Duplicados vía Meilisearch |
+| POST | `/api/products/{sourceId}/merge/{targetId}` | `ProductController@merge` | Fusión (source se elimina) |
+| GET | `/api/products/{id}/price-history` | `ProductController@priceHistory` | Historial precios (últimos 15) |
+| POST | `/api/products/{id}/media` | `ProductController@uploadMedia` | Upload imágenes (multipart `images[]`, max 10, 5MB, jpeg/png/webp) |
+| PATCH | `/api/products/{id}/media/{mediaId}/cover` | `ProductController@setCover` | Portada |
+| GET | `/api/brands` | `BrandController@index` | Marcas activas |
+| GET | `/api/categories` | `CategoryController@index` | Categorías con traducciones |
+| GET | `/api/suppliers` | `SupplierController@index` | Proveedores activos |
 | GET | `/api/attribute-definitions` | `AttributeDefinitionController@index` | Definiciones de atributos |
-| GET | `/api/brands` | `BrandController@index` | Lista de marcas activas |
-| GET | `/api/categories` | `CategoryController@index` | Árbol de categorías |
-| GET | `/api/suppliers` | `SupplierController@index` | Lista de proveedores activos |
-| POST | `/api/imports/products/upload` | `ImportController@upload` | Sube CSV a `uploads/files/`. Body: multipart `file`. Devuelve `{filename, original, size}` |
-| POST | `/api/imports/products` | `ImportController@import` | Importa CSV ya subido. Body JSON: `{filename, supplier_id, mappings:[{sourceField,targetField}], locale}`. Devuelve `{imported, updated, errors[], skipped}` |
+| POST | `/api/import/upload-csv` | `ImportController@uploadCsv` | Sube CSV a `uploads/files/` |
+| POST | `/api/import/products` | `ImportController@importProducts` | Importa CSV ya subido |
 
-## ProductResource — Shape del Frontend (DB → API)
+## ProductResource — Shape DB → Frontend
 
 ```php
-// ProductResource::toArray() devuelve:
 [
     'id'                      => (string) $this->id,
-    'sku'                     => $variant?->sku ?? $this->sku,        // variante o producto
+    'sku'                     => $variant?->sku ?? $this->sku,
     'ean'                     => $variant?->barcode ?? '',
-    'name'                    => // desde product_translations WHERE locale='es'
+    'name'                    => // product_translations WHERE locale='es'
     'brand'                   => $this->brand?->name ?? '',
-    'category'                => // desde category_translations WHERE locale='es'
-    'thumbnail'               => '/placeholder.svg',                   // TODO: desde media
+    'category'                => // category_translations WHERE locale='es', is_primary primero
+    'thumbnail'               => // media WHERE is_cover=true → URL absoluta
     'mainSupplier'            => $winnerOffer?->supplier?->name ?? '',
-    'costPrice'               => (float) $winnerOffer->cost,           // desde supplier_offers
+    'costPrice'               => (float) $winnerOffer->cost,
     'salePrice'               => (float) $winnerOffer->price,
     'stock'                   => (int) $winnerOffer->stock,
-    'stockLevel'              => 'none|low|medium|high',               // calculado
+    'stockLevel'              => 'none|low|medium|high',  // <10=low, <50=medium, ≥50=high
     'isActive'                => $this->status === 'active',
-    'hasCompetitorLowerPrice' => bool,                                 // calculado
+    'status'                  => $this->status,
+    'hasCompetitorLowerPrice' => bool,
     'weight'                  => round($variant->weight_grams / 1000, 3),
-    'supplierPricing'         => [                                     // todas las ofertas de la primera variante
-        ['supplier'=>string, 'cost'=>float, 'price'=>float|null, 'stock'=>int,
-         'deliveryDays'=>int|null, 'isWinner'=>bool, 'score'=>float|null]
-    ],
-    'specs'                   => $this->attributes ?? (object)[],     // JSONB del producto
-    'descriptions'            => [                                     // product_translations indexado por locale
-        'es' => ['title' => string, 'description' => string],
-        'en' => [...],
-        'fr' => [...],
-    ],
+    'supplierPricing'         => [/* todas las ofertas de la primera variante */],
+    'specs'                   => $this->attributes ?? (object)[],
+    'descriptions'            => ['es' => [...], 'en' => [...], 'fr' => [...]],
     'pricingMode'             => 'auto'|'manual',
-    'media'                   => [                                     // product_media + media
-        ['id'=>int, 'url'=>string, 'fileName'=>string, 'isCover'=>bool, 'sortOrder'=>int]
-    ],
+    'media'                   => [['id', 'url', 'fileName', 'isCover', 'sortOrder']],
 ]
 ```
 
-`JsonResource::withoutWrapping()` en `AppServiceProvider` — el frontend espera arrays directos, NO `{"data": [...]}`.
+`ProductResource::$wrap = null` — sin envoltura `data:` en respuestas individuales.
 
-## ⚠️ GOTCHA CRÍTICO: PK Compuesta en Eloquent
+## ⚠️ GOTCHAS CRÍTICOS
 
-Las tablas `product_translations`, `category_translations`, `variant_translations` tienen **claves primarias compuestas**. Eloquent no soporta `.save()` ni `.update()` en instancias de estos modelos.
+### PK Compuesta en Eloquent
+`product_translations`, `category_translations`, `variant_translations` tienen PK compuesta.
+**NUNCA** usar `->save()` o `->update()` en instancias:
 
-**❌ NO funciona:**
 ```php
-$existing = ProductTranslation::where('product_id', $id)->where('locale', 'es')->first();
-$existing->update(['name' => 'nuevo']);  // → "Illegal offset type"
+// ❌ ERROR
+$t->update(['name' => 'nuevo']);
+
+// ✅ CORRECTO
+ProductTranslation::where('product_id', $id)->where('locale', 'es')->update(['name' => 'nuevo']);
+DB::table('product_translations')->where(...)->update([...]);
 ```
 
-**✅ Usar query builder directamente:**
+### Route Attributes — namespace explícito
+`config/route-attributes.php` DEBE tener `'namespace' => 'Domains\\'`.
+Sin él, spatie usa `App\` y los controllers no se resuelven (fallo silencioso).
+
+### Factories en modelos Domains\
+Los modelos fuera de `App\Models\` deben declarar `newFactory()` explícito:
+
 ```php
-ProductTranslation::where('product_id', $id)
-    ->where('locale', 'es')
-    ->update(['name' => 'nuevo']);
-// O también:
-DB::table('product_translations')
-    ->where('product_id', $id)->where('locale', 'es')
-    ->update(['name' => 'nuevo']);
+protected static function newFactory(): BrandFactory
+{
+    return BrandFactory::new();
+}
 ```
+
+### ltree y GIN/GIST en migraciones
+No se pueden crear con Blueprint. Usar `DB::statement()`.
+
+## Import (CSV y proveedores)
+
+### CSV manual
+- Upload: `POST /api/import/upload-csv` → guarda en `public/uploads/files/`
+- Import: `POST /api/import/products` → `{filename, supplier_id, mappings:[{sourceField,targetField}], locale}`
+- Campos mapeables: `sku`, `name`, `costPrice`, `stock`, `brand`, `salePrice`, `ean`, `category`
+- Upsert por EAN (barcode en variants); si no hay EAN, crea nuevo
+
+### Proveedores automáticos (queue)
+- `ImportSupplierJob` despacha connector + `OfferProcessor`
+- Connectors: `LameeConnector`, `DepauConnector` (implementan `ConnectorInterface`)
+- `ConnectorFactory::make($supplierCode)` resuelve el connector correcto
+- `OfferProcessor::process($supplierCode, $offers)` hace el upsert de offers y actualiza winners
 
 ## Configuración Docker
 
 ```yaml
-# docker-compose.yml
-api:
-  build: ./server                          # Dockerfile con gd + pdo_pgsql
-  ports: ["3001:3001"]
-  environment:
-    DB_HOST: postgres                      # nombre del servicio, NO localhost
-    DB_CONNECTION: pgsql
-    DB_DATABASE: pimcommerce
-    DB_USERNAME: pim
-    DB_PASSWORD: pim_dev_2024
-  depends_on:
-    postgres:
-      condition: service_healthy
-  volumes:
-    - ./uploads:/app/public/uploads        # Imágenes persistentes en host
+services:
+  api:
+    ports: ["3001:3001"]
+    environment:
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      MEILISEARCH_HOST: http://meilisearch:7700
+  postgres:
+    image: postgres:16-alpine
+  redis:
+    image: redis:7-alpine
+  worker:
+    command: php artisan horizon
+  meilisearch:
+    image: getmeili/meilisearch:v1
 ```
-
-### Imágenes subidas
-- Se guardan en `public/uploads/images/{product_id}/` dentro del contenedor
-- Volume `./uploads` mapea al host → persisten entre rebuilds
-- URL almacenada en `media.url` como `/uploads/images/{id}/filename.jpg`
-- Vite proxea `/uploads` → `http://localhost:3001` en desarrollo
 
 ## Comandos útiles
 
 ```bash
-# Rebuild y levantar la API (necesario cuando cambia Dockerfile o composer.json)
-docker compose build api && docker compose up -d api
+# Tests
+docker exec pim-backend-api-1 php artisan test
 
-# Hot-swap de un archivo PHP sin rebuild (para desarrollo ágil)
-docker cp server/app/Http/Controllers/Api/ProductController.php \
-  pimcommerce-api-1:/app/app/Http/Controllers/Api/ProductController.php
+# Rutas registradas
+docker exec pim-backend-api-1 php artisan route:list --path=api
 
-# Ver logs en tiempo real
-docker compose logs -f api
+# Linting
+docker exec pim-backend-api-1 ./vendor/bin/pint src/ app/
 
-# Ejecutar artisan en el contenedor
-docker compose exec api php artisan cache:clear
+# Swagger
+docker exec pim-backend-api-1 php artisan l5-swagger:generate
 
-# Reset completo de la base de datos
-npm run db:reset    # desde la raíz del proyecto
+# Caché
+docker exec pim-backend-api-1 php artisan config:clear
+docker exec pim-backend-api-1 php artisan route:clear
+
+# Hot-swap completo de src/
+docker cp server/src/ pim-backend-api-1:/app/src/
+docker exec pim-backend-api-1 composer dump-autoload -q
 ```
 
-## Convenciones importantes
-- PHP 8.2 con `declare(strict_types=1)` en todos los archivos
-- PSR-12 para estilo de código
-- **`pricing_mode`**: 'auto' (worker elige winner) | 'manual' (admin elige winner explícitamente)
-- **`products.status`**: 'draft' | 'active' | 'inactive'
-- **Ganador manual**: set `is_winner=true` en `supplier_offers` + `pricing_mode='manual'` en `products`
+## Convenciones
+- PHP 8.4 con `declare(strict_types=1)` en todos los archivos
+- Laravel Pint (PSR-12) para estilo
+- `pricing_mode`: 'auto' (worker elige winner) | 'manual' (admin elige winner)
+- `products.status`: 'draft' | 'active' | 'inactive'
 - Respuestas de error: `response()->json(['error' => 'mensaje'], 404)`
-- CORS ya configurado en `config/cors.php` con `allowed_origins: ['*']` para dev
-- El campo `pricing_mode` en `update()` se procesa ANTES del bloque de ganador manual
-- Upload de imágenes: validar `mimes:jpeg,jpg,png,webp|max:5120`, mover con `$file->move()`, registrar en `media` + `product_media`
-
-## Importer — ImportController
-- **Upload**: `POST /api/imports/products/upload` — recibe multipart `file`, guarda en `uploads/files/` (volumen Docker), devuelve `{filename, original, size}`
-- **Import**: `POST /api/imports/products` — recibe JSON con:
-  - `filename`: nombre del archivo ya subido
-  - `supplier_id`: ID del proveedor asociado
-  - `mappings`: array `[{sourceField: "columna_csv", targetField: "campo_interno"}]`
-  - `locale`: idioma para las traducciones (ej: 'es')
-- **Campos mapeables**: `sku`, `name`, `costPrice`, `stock`, `brand`, `salePrice`, `ean`, `category`
-- **Campos obligatorios en el CSV**: `sku`, `name`, `costPrice`, `stock`, `brand`
-- **Lógica**: upsert por SKU (actualiza si existe, crea si no). Devuelve `{imported, updated, errors[], skipped}`
-- **Archivo CSV de prueba**: `test.csv` en raíz del proyecto (25 productos formato Ingram/TechData)
-
-## Dominio de negocio (schema v2 — 13 tablas)
-- **products**: modelo base sin precio/stock. Tiene brand_id, sku, attributes JSONB, pricing_mode, status
-- **variants**: SKU vendible. Tiene barcode (EAN), options JSONB, weight_grams
-- **supplier_offers**: fuente de verdad del precio. UNIQUE(variant_id, supplier_id). is_winner=true = precio activo
-- **product_translations**: nombre/descripción multiidioma por locale (es/en/fr) — PK compuesta
-- **media + product_media**: imágenes del producto con pivot is_cover + sort_order
-- **categories**: árbol con ltree path, auto-referencial vía parent_id
-- **category_translations**: nombre multiidioma de categorías — PK compuesta
-- **attribute_definitions**: catálogo de atributos con name JSONB multiidioma y options array JSONB
+- Imágenes subidas en `public/uploads/images/{product_id}/`, URL almacenada en `media.url`
