@@ -36,6 +36,11 @@ final class EloquentVariantRepository implements VariantRepositoryInterface
         return Variant::create($data);
     }
 
+    public function updateById(int $id, array $data): void
+    {
+        Variant::where('id', $id)->update($data);
+    }
+
     public function updateBySku(string $sku, array $data): void
     {
         Variant::where('sku', $sku)->update($data);

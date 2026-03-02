@@ -14,4 +14,24 @@ final class EloquentAttributeDefinitionRepository implements AttributeDefinition
     {
         return AttributeDefinition::orderBy('sort_order')->get();
     }
+
+    public function findByCode(string $code): ?AttributeDefinition
+    {
+        return AttributeDefinition::where('code', $code)->first();
+    }
+
+    public function create(array $data): AttributeDefinition
+    {
+        return AttributeDefinition::create($data);
+    }
+
+    public function updateByCode(string $code, array $data): void
+    {
+        AttributeDefinition::where('code', $code)->update($data);
+    }
+
+    public function deleteByCode(string $code): void
+    {
+        AttributeDefinition::where('code', $code)->delete();
+    }
 }

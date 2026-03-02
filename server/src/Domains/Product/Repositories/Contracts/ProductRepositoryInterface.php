@@ -15,6 +15,8 @@ interface ProductRepositoryInterface
 
     public function findBySku(string $sku): ?Product;
 
+    public function findByGroupKey(string $groupKey): ?Product;
+
     /** @return Collection<int, Product> */
     public function findWithFilters(array $filters, array $with = []): Collection;
 

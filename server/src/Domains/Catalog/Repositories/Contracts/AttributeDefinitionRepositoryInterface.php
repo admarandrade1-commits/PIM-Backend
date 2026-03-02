@@ -11,4 +11,12 @@ interface AttributeDefinitionRepositoryInterface
 {
     /** @return Collection<int, AttributeDefinition> */
     public function findAllOrdered(): Collection;
+
+    public function findByCode(string $code): ?AttributeDefinition;
+
+    public function create(array $data): AttributeDefinition;
+
+    public function updateByCode(string $code, array $data): void;
+
+    public function deleteByCode(string $code): void;
 }

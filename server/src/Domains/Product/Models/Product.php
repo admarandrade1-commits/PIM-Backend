@@ -29,6 +29,7 @@ class Product extends Model
     protected $fillable = [
         'brand_id',
         'sku',
+        'group_key',
         'attributes',
         'pricing_mode',
         'status',

@@ -19,6 +19,8 @@ interface VariantRepositoryInterface
 
     public function create(array $data): Variant;
 
+    public function updateById(int $id, array $data): void;
+
     public function updateBySku(string $sku, array $data): void;
 
     /** Move all variants from one product to another */

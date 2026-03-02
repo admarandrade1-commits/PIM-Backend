@@ -25,6 +25,11 @@ final class EloquentProductRepository implements ProductRepositoryInterface
         return Product::where('sku', $sku)->first();
     }
 
+    public function findByGroupKey(string $groupKey): ?Product
+    {
+        return Product::where('group_key', $groupKey)->first();
+    }
+
     public function findWithFilters(array $filters, array $with = []): Collection
     {
         $query = Product::with($with);

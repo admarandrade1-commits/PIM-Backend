@@ -18,7 +18,6 @@ class Variant extends Model
         'sku',
         'barcode',
         'options',
-        'attributes',
         'weight_grams',
         'sort_order',
         'status',
@@ -26,7 +25,6 @@ class Variant extends Model
 
     protected $casts = [
         'options' => 'array',
-        'attributes' => 'array',
         'weight_grams' => 'integer',
     ];
 

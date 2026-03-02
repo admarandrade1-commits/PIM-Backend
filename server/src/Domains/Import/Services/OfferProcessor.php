@@ -137,6 +137,75 @@ class OfferProcessor
     /** @return array{product_id: int, variant_id: int, is_new: bool} */
     private function createProductFromOffer(NormalizedOffer $offer): array
     {
+        if ($offer->groupKey !== null) {
+            return $this->createGroupedProductFromOffer($offer);
+        }
+
+        return $this->createStandaloneProductFromOffer($offer);
+    }
+
+    /** @return array{product_id: int, variant_id: int, is_new: bool} */
+    private function createGroupedProductFromOffer(NormalizedOffer $offer): array
+    {
+        $product = $this->products->findByGroupKey($offer->groupKey);
+        $isNew = false;
+
+        if ($product === null) {
+            $product = $this->products->create([
+                'sku' => null,
+                'group_key' => $offer->groupKey,
+                'brand_id' => null,
+                'attributes' => [],
+                'pricing_mode' => 'auto',
+                'status' => 'draft',
+            ]);
+            $isNew = true;
+        }
+
+        if ($isNew) {
+            $name = $offer->name ?? $offer->groupKey;
+            $this->translations->upsertProductTranslation(
+                $product->id,
+                'es',
+                $name,
+                $this->uniqueSlug($name)
+            );
+
+            $this->enrichProduct($product, $offer);
+        }
+
+        $variant = $this->variants->findByBarcode($offer->barcode);
+
+        if ($variant === null) {
+            $variantSku = $offer->variantLabel !== null
+                ? Str::slug($offer->variantLabel) . '-' . $offer->barcode
+                : 'EAN-' . $offer->barcode;
+
+            $options = $offer->variantLabel !== null
+                ? ['variant' => $offer->variantLabel]
+                : null;
+
+            $variant = $this->variants->create([
+                'product_id' => $product->id,
+                'sku' => $variantSku,
+                'barcode' => $offer->barcode,
+                'options' => $options,
+                'weight_grams' => $offer->weightKg !== null ? (int) round($offer->weightKg * 1000) : null,
+                'sort_order' => 0,
+                'status' => 'active',
+            ]);
+        }
+
+        return [
+            'product_id' => $product->id,
+            'variant_id' => $variant->id,
+            'is_new' => $isNew,
+        ];
+    }
+
+    /** @return array{product_id: int, variant_id: int, is_new: bool} */
+    private function createStandaloneProductFromOffer(NormalizedOffer $offer): array
+    {
         $sku = "EAN-{$offer->barcode}";
 
         $product = $this->products->findBySku($sku);
@@ -173,7 +242,6 @@ class OfferProcessor
                 'sku' => $sku,
                 'barcode' => $offer->barcode,
                 'options' => null,
-                'attributes' => [],
                 'weight_grams' => $offer->weightKg !== null ? (int) round($offer->weightKg * 1000) : null,
                 'sort_order' => 0,
                 'status' => 'active',

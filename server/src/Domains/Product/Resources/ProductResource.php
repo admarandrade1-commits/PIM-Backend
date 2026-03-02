@@ -95,6 +95,31 @@ class ProductResource extends JsonResource
                     'sortOrder' => (int) $m->pivot->sort_order,
                 ])->values()->toArray();
             }, []),
+            'variants' => $this->whenLoaded('variants', fn () =>
+                $this->variants->map(function ($v) {
+                    $winnerOffers = $v->supplierOffers->where('is_winner', true);
+                    $variantStock = $winnerOffers->sum('stock');
+
+                    return [
+                        'id'              => $v->id,
+                        'sku'             => $v->sku,
+                        'ean'             => $v->barcode,
+                        'options'         => $v->options ?? (object) [],
+                        'weightKg'        => $v->weight_grams ? round($v->weight_grams / 1000, 3) : null,
+                        'stock'           => $variantStock,
+                        'stockLevel'      => self::getStockLevel((int) $variantStock),
+                        'supplierPricing' => $v->supplierOffers->map(fn ($so) => [
+                            'supplier'     => $so->supplier->name,
+                            'cost'         => (float) $so->cost,
+                            'price'        => $so->price !== null ? (float) $so->price : null,
+                            'stock'        => (int) $so->stock,
+                            'deliveryDays' => $so->delivery_days,
+                            'isWinner'     => (bool) $so->is_winner,
+                            'score'        => $so->score !== null ? (float) $so->score : null,
+                        ])->values()->toArray(),
+                    ];
+                })->values()->toArray()
+            ),
         ];
     }
 

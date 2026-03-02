@@ -12,11 +12,15 @@ use Domains\Product\Resources\ProductResource;
 use Domains\Product\Services\ProductMergeService;
 use Domains\Product\Services\ProductSearchService;
 use Domains\Product\Services\ProductService;
+use Domains\Product\Repositories\Contracts\VariantRepositoryInterface;
 use Domains\Shared\Requests\Media\UploadMediaRequest;
 use Domains\Shared\Requests\Product\UpdateProductRequest;
+use Domains\Shared\Requests\Product\UpdateVariantRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
+use Spatie\RouteAttributes\Attributes\Delete;
 use Spatie\RouteAttributes\Attributes\Get;
 use Spatie\RouteAttributes\Attributes\Patch;
 use Spatie\RouteAttributes\Attributes\Post;
@@ -32,6 +36,7 @@ class ProductController extends Controller
         private readonly ProductMergeService $mergeService,
         private readonly ProductSearchService $searchService,
         private readonly PriceHistoryRepositoryInterface $priceHistory,
+        private readonly VariantRepositoryInterface $variants,
     ) {}
 
     #[Get('/')]
@@ -78,6 +83,72 @@ class ProductController extends Controller
             'total_pages' => $result['total_pages'],
             'has_more' => $result['has_more'],
         ]);
+    }
+
+    #[Get('/grouping-suggestions')]
+    #[OA\Get(
+        path: '/products/grouping-suggestions',
+        operationId: 'groupingSuggestions',
+        summary: 'Get automatic product grouping suggestions (Meilisearch score >= 0.85)',
+        tags: ['Products'],
+        parameters: [
+            new OA\Parameter(name: 'page', in: 'query', schema: new OA\Schema(type: 'integer', default: 1)),
+            new OA\Parameter(name: 'limit', in: 'query', schema: new OA\Schema(type: 'integer', default: 20, maximum: 50)),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Grouping suggestions with clustered products'),
+        ]
+    )]
+    public function groupingSuggestions(Request $request): JsonResponse
+    {
+        $page = max(1, (int) ($request->query('page', 1)));
+        $limit = min(50, max(1, (int) ($request->query('limit', 20))));
+
+        $result = $this->searchService->getGroupingSuggestions($page, $limit);
+
+        return response()->json($result);
+    }
+
+    #[Post('/grouping-suggestions/dismiss')]
+    #[OA\Post(
+        path: '/products/grouping-suggestions/dismiss',
+        operationId: 'dismissGroupingSuggestion',
+        summary: 'Dismiss a grouping suggestion pair so it is not shown again',
+        tags: ['Products'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['product_id_a', 'product_id_b'],
+                properties: [
+                    new OA\Property(property: 'product_id_a', type: 'integer'),
+                    new OA\Property(property: 'product_id_b', type: 'integer'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Pair dismissed'),
+            new OA\Response(response: 422, description: 'Validation error'),
+        ]
+    )]
+    public function dismissGrouping(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'product_id_a' => ['required', 'integer', 'exists:products,id'],
+            'product_id_b' => ['required', 'integer', 'exists:products,id', 'different:product_id_a'],
+        ]);
+
+        $a = (int) $validated['product_id_a'];
+        $b = (int) $validated['product_id_b'];
+
+        // Store canonical order: smaller id first
+        [$low, $high] = $a < $b ? [$a, $b] : [$b, $a];
+
+        DB::table('grouping_dismissals')->upsert(
+            [['product_id_a' => $low, 'product_id_b' => $high]],
+            ['product_id_a', 'product_id_b']
+        );
+
+        return response()->json(['dismissed' => true]);
     }
 
     #[Get('/{id}')]
@@ -230,5 +301,44 @@ class ProductController extends Controller
         $media = $this->mediaService->setCover((int) $id, (int) $mediaId);
 
         return response()->json(['media' => $media]);
+    }
+
+    #[Patch('/{id}/variants/{variantId}')]
+    #[OA\Patch(
+        path: '/products/{id}/variants/{variantId}',
+        operationId: 'updateVariantOptions',
+        summary: 'Update variant options (differentiating attributes)',
+        tags: ['Products'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'variantId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['options'],
+                properties: [
+                    new OA\Property(property: 'options', type: 'object', example: ['color' => 'Cian', 'storage' => '128GB']),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Variant updated'),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 422, description: 'Validation error'),
+        ]
+    )]
+    public function updateVariant(UpdateVariantRequest $request, string $id, string $variantId): JsonResponse
+    {
+        $product = $this->productService->findOrFail((int) $id);
+        $variant = $this->variants->findById((int) $variantId);
+
+        if ($variant === null || $variant->product_id !== $product->id) {
+            abort(404, 'Variant not found for this product');
+        }
+
+        $this->variants->updateById((int) $variantId, ['options' => $request->validated()['options']]);
+
+        return response()->json(['updated' => true]);
     }
 }

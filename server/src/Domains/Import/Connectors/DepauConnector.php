@@ -7,6 +7,7 @@ namespace Domains\Import\Connectors;
 use Domains\Import\DTOs\NormalizedOffer;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class DepauConnector implements ConnectorInterface
 {
@@ -172,10 +173,15 @@ class DepauConnector implements ConnectorInterface
         $weightKg = $weightRaw !== '' ? $this->parseEuropeanDecimal($weightRaw) : null;
         $weightKg = ($weightKg !== null && $weightKg <= 0) ? null : $weightKg;
 
-        $name = $get('name') ?: null;
+        $rawName = $get('name') ?: null;
         $brand = $get('brand') ?: null;
         $category = $get('category') ?: null;
         $imageUrl = $get('image') ?: null;
+
+        [$baseName, $variantLabel] = $this->splitVariantName($rawName);
+        $groupKey = ($brand !== null && $baseName !== null)
+            ? Str::slug($brand) . ':' . Str::slug($baseName)
+            : null;
 
         return new NormalizedOffer(
             supplierSku: $sku,
@@ -186,11 +192,13 @@ class DepauConnector implements ConnectorInterface
             currency: 'EUR',
             deliveryDays: $deliveryDays,
             url: null,
-            name: $name,
+            name: $baseName ?? $rawName,
             brand: $brand,
             category: $category,
             imageUrl: $imageUrl,
             weightKg: $weightKg,
+            groupKey: $groupKey,
+            variantLabel: $variantLabel,
         );
     }
 
@@ -235,5 +243,24 @@ class DepauConnector implements ConnectorInterface
         }
 
         return null;
+    }
+
+    /** @return array{0: string|null, 1: string|null} [baseName, variantLabel] */
+    private function splitVariantName(?string $name): array
+    {
+        if ($name === null) {
+            return [null, null];
+        }
+
+        $pos = strrpos($name, '/');
+
+        if ($pos === false) {
+            return [$name, null];
+        }
+
+        $base  = trim(substr($name, 0, $pos));
+        $label = trim(substr($name, $pos + 1));
+
+        return $label !== '' ? [$base, $label] : [$name, null];
     }
 }
