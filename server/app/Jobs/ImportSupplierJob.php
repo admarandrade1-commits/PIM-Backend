@@ -34,6 +34,9 @@ class ImportSupplierJob implements ShouldQueue
 
     public function handle(ConnectorFactory $factory, OfferProcessor $processor): void
     {
+        // Import jobs can process large catalogs (several MB of JSON) — remove PHP memory cap
+        ini_set('memory_limit', '-1');
+
         $start = microtime(true);
         Log::channel('import')->info("=== Inicio: {$this->supplierCode} ===");
 

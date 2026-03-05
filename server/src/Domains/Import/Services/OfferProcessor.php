@@ -85,19 +85,24 @@ class OfferProcessor
                         }
                     }
 
+                    $upsertData = [
+                        'supplier_sku' => $offer->supplierSku,
+                        'cost' => $offer->cost,
+                        'currency' => $offer->currency,
+                        'stock' => $offer->stock,
+                        'delivery_days' => $offer->deliveryDays,
+                        'url' => $offer->url,
+                        'fetched_at' => now(),
+                    ];
+
+                    if ($offer->price !== null) {
+                        $upsertData['price'] = $offer->price;
+                    }
+
                     $this->supplierOffers->upsert(
                         $variantMap[$offer->barcode],
                         $supplier->id,
-                        [
-                            'supplier_sku' => $offer->supplierSku,
-                            'cost' => $offer->cost,
-                            'price' => $offer->price,
-                            'currency' => $offer->currency,
-                            'stock' => $offer->stock,
-                            'delivery_days' => $offer->deliveryDays,
-                            'url' => $offer->url,
-                            'fetched_at' => now(),
-                        ]
+                        $upsertData
                     );
 
                     $processed++;
