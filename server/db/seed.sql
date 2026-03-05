@@ -131,7 +131,9 @@ INSERT INTO suppliers (id, code, name, api_type, api_config, reliability, is_act
   -- Depau: URL pública con token, activar con UPDATE tras make seed
   (5, 'depau',    'Depau',     'csv', '{"url":"https://www.depau.es/webservices/tarifa_completa/e11358dc-72c7-404d-ee2b-dd394d7fabdf/csv"}', 1.00, TRUE, '*/20 * * * *'),
   -- AsEuropa: configurar URL real con UPDATE tras make seed
-  (6, 'aseuropa', 'AsEuropa',  'csv', '{"url":"https://www.aseuropa.com/descarga-tarifa?tipo=csv&user=003462&code=620c91551e7cfdd2a027d4e6b3bdef2e"}', 1.00, TRUE, '*/20 * * * *');
+  (6, 'aseuropa', 'AsEuropa',  'csv', '{"url":"https://www.aseuropa.com/descarga-tarifa?tipo=csv&user=003462&code=620c91551e7cfdd2a027d4e6b3bdef2e"}', 1.00, TRUE, '*/20 * * * *'),
+  -- PowerPlanet: CSV público sin auth
+  (7, 'powerplanet', 'PowerPlanet', 'csv', '{"url":"https://powerplanetonline.org/storage/distribucion/powerplanetonline_es.csv"}', 1.00, TRUE, '*/20 * * * *');
 
 -- ============================================================
 -- 5. PRODUCTS  (20 productos)

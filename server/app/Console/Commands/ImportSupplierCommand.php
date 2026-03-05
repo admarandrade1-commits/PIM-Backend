@@ -34,6 +34,7 @@ class ImportSupplierCommand extends Command
             }
 
             if ($this->option('sync')) {
+                ini_set('memory_limit', '-1');
                 $this->info("Ejecutando sync: {$code}");
                 try {
                     ImportSupplierJob::dispatchSync($code);

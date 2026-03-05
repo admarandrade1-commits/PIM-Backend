@@ -13,7 +13,8 @@ class ConnectorFactory
         'lamee'    => LameeConnector::class,
         'depau'    => DepauConnector::class,
         'aseuropa' => AsEuropaConnector::class,
-        'dmi'      => DMIConnector::class,
+        'dmi'         => DMIConnector::class,
+        'powerplanet' => PowerPlanetConnector::class,
     ];
 
     public function make(string $supplierCode): ConnectorInterface
