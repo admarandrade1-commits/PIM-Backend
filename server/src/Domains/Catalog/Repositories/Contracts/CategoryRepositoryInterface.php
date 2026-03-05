@@ -19,6 +19,8 @@ interface CategoryRepositoryInterface
 
     public function create(array $data): Category;
 
+    public function firstOrCreate(array $attributes, array $values = []): Category;
+
     public function attachProduct(int $categoryId, int $productId, bool $isPrimary): void;
 
     public function isProductAttached(int $categoryId, int $productId): bool;

@@ -31,4 +31,9 @@ final class EloquentBrandRepository implements BrandRepositoryInterface
     {
         return Brand::create($data);
     }
+
+    public function firstOrCreate(array $attributes, array $values = []): Brand
+    {
+        return Brand::firstOrCreate($attributes, $values);
+    }
 }

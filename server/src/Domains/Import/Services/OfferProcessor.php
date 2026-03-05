@@ -259,25 +259,19 @@ class OfferProcessor
     {
         if ($offer->brand !== null) {
             $brandSlug = Str::slug($offer->brand);
-            $brand = $this->brands->findBySlug($brandSlug)
-                ?? $this->brands->create([
-                    'slug' => $brandSlug,
-                    'name' => $offer->brand,
-                    'is_active' => true,
-                ]);
+            $brand = $this->brands->firstOrCreate(
+                ['slug' => $brandSlug],
+                ['name' => $offer->brand, 'is_active' => true]
+            );
             $this->products->updateById($product->id, ['brand_id' => $brand->id]);
         }
 
         if ($offer->category !== null) {
             $catCode = Str::slug($offer->category);
-            $category = $this->categories->findByCode($catCode)
-                ?? $this->categories->create([
-                    'code' => $catCode,
-                    'path' => $catCode,
-                    'depth' => 0,
-                    'sort_order' => 0,
-                    'is_active' => true,
-                ]);
+            $category = $this->categories->firstOrCreate(
+                ['code' => $catCode],
+                ['path' => $catCode, 'depth' => 0, 'sort_order' => 0, 'is_active' => true]
+            );
 
             $this->translations->upsertCategoryTranslation($category->id, 'es', $offer->category, $catCode);
 

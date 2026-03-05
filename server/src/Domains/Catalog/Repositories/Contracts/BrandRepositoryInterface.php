@@ -17,4 +17,6 @@ interface BrandRepositoryInterface
     public function findByNameCaseInsensitive(string $name): ?Brand;
 
     public function create(array $data): Brand;
+
+    public function firstOrCreate(array $attributes, array $values = []): Brand;
 }

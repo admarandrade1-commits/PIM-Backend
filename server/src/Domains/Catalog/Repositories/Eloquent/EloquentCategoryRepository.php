@@ -41,6 +41,11 @@ final class EloquentCategoryRepository implements CategoryRepositoryInterface
         return Category::create($data);
     }
 
+    public function firstOrCreate(array $attributes, array $values = []): Category
+    {
+        return Category::firstOrCreate($attributes, $values);
+    }
+
     public function attachProduct(int $categoryId, int $productId, bool $isPrimary): void
     {
         DB::table('product_categories')->insertOrIgnore([

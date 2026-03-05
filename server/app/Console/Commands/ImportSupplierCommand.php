@@ -35,8 +35,12 @@ class ImportSupplierCommand extends Command
 
             if ($this->option('sync')) {
                 $this->info("Ejecutando sync: {$code}");
-                ImportSupplierJob::dispatchSync($code);
-                $this->info("Completado: {$code}");
+                try {
+                    ImportSupplierJob::dispatchSync($code);
+                    $this->info("Completado: {$code}");
+                } catch (\Throwable $e) {
+                    $this->error("Error en {$code}: {$e->getMessage()}");
+                }
                 continue;
             }
 

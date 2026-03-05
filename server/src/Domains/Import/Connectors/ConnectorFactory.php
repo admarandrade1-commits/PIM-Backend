@@ -10,8 +10,9 @@ use InvalidArgumentException;
 class ConnectorFactory
 {
     private const CONNECTORS = [
-        'lamee' => LameeConnector::class,
-        'depau' => DepauConnector::class,
+        'lamee'    => LameeConnector::class,
+        'depau'    => DepauConnector::class,
+        'aseuropa' => AsEuropaConnector::class,
     ];
 
     public function make(string $supplierCode): ConnectorInterface

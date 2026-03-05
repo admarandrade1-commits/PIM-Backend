@@ -771,7 +771,7 @@ curl http://localhost:3001/api/products/grouping-suggestions
 open http://localhost:3001/horizon
 
 # 7. Swagger
-open http://localhost:3001/api/docs
+open http://localhost:3001/api/docs #php artisan l5-swagger:generate en caso de error
 ```
 
 ---
