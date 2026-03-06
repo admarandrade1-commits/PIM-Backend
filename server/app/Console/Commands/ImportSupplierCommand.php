@@ -8,6 +8,7 @@ use App\Jobs\ImportSupplierJob;
 use Domains\Import\Connectors\ConnectorFactory;
 use Domains\Pricing\Models\Supplier;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 class ImportSupplierCommand extends Command
 {
@@ -38,7 +39,12 @@ class ImportSupplierCommand extends Command
                 $this->info("Ejecutando sync: {$code}");
                 try {
                     ImportSupplierJob::dispatchSync($code);
-                    $this->info("Completado: {$code}");
+                    $result = Cache::pull("import_result_{$code}", []);
+                    $written  = $result['processed'] ?? '?';
+                    $created  = $result['created']   ?? '?';
+                    $skipped  = $result['skipped']   ?? '?';
+                    $time     = $result['time']       ?? '?';
+                    $this->info("Completado: {$code} — {$written} escritas, {$created} creadas, {$skipped} sin barcode ({$time}s)");
                 } catch (\Throwable $e) {
                     $this->error("Error en {$code}: {$e->getMessage()}");
                 }

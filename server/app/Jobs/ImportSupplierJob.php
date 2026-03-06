@@ -12,6 +12,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class ImportSupplierJob implements ShouldQueue
@@ -62,6 +63,8 @@ class ImportSupplierJob implements ShouldQueue
             "[{$this->supplierCode}] Fin: {$result['processed']} escritas, "
             . "{$result['created']} creadas, {$result['skipped']} sin barcode, {$totalTime}s total"
         );
+
+        Cache::put("import_result_{$this->supplierCode}", $result + ['time' => $totalTime], 120);
     }
 
     public function failed(\Throwable $exception): void
