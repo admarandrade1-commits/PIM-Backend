@@ -86,6 +86,7 @@ class ProductResource extends JsonResource
             'specs' => $this->attributes ?? (object) [],
             'descriptions' => $descriptions,
             'pricingMode' => $this->pricing_mode,
+            'groupKey' => $this->group_key,
             'media' => $this->whenLoaded('media', function () {
                 return $this->media->map(fn ($m) => [
                     'id' => $m->id,

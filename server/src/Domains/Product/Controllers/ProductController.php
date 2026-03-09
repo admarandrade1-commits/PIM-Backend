@@ -9,11 +9,13 @@ use Carbon\Carbon;
 use Domains\Media\Services\MediaService;
 use Domains\Pricing\Repositories\Contracts\PriceHistoryRepositoryInterface;
 use Domains\Product\Resources\ProductResource;
+use Domains\Product\Services\ProductGroupingService;
 use Domains\Product\Services\ProductMergeService;
 use Domains\Product\Services\ProductSearchService;
 use Domains\Product\Services\ProductService;
 use Domains\Product\Repositories\Contracts\VariantRepositoryInterface;
 use Domains\Shared\Requests\Media\UploadMediaRequest;
+use Domains\Shared\Requests\Product\ConfirmGroupingRequest;
 use Domains\Shared\Requests\Product\UpdateProductRequest;
 use Domains\Shared\Requests\Product\UpdateVariantRequest;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +36,7 @@ class ProductController extends Controller
         private readonly ProductService $productService,
         private readonly MediaService $mediaService,
         private readonly ProductMergeService $mergeService,
+        private readonly ProductGroupingService $groupingService,
         private readonly ProductSearchService $searchService,
         private readonly PriceHistoryRepositoryInterface $priceHistory,
         private readonly VariantRepositoryInterface $variants,
@@ -149,6 +152,52 @@ class ProductController extends Controller
         );
 
         return response()->json(['dismissed' => true]);
+    }
+
+    #[Post('/confirm-grouping')]
+    #[OA\Post(
+        path: '/products/confirm-grouping',
+        operationId: 'confirmGrouping',
+        summary: 'Confirm a grouping: merge N products into 1 target with variant options',
+        tags: ['Products'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(ref: '#/components/schemas/ConfirmGroupingRequest')
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Grouping confirmed'),
+            new OA\Response(response: 404, description: 'Product not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 422, description: 'Validation error'),
+        ]
+    )]
+    public function confirmGrouping(ConfirmGroupingRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+
+        $result = $this->groupingService->confirmGrouping(
+            targetProductId: (int) $data['target_product_id'],
+            sourceProductIds: array_map('intval', $data['source_product_ids']),
+            groupName: $data['group_name'],
+            variantOptions: $this->parseVariantOptions($data['variant_options'] ?? []),
+        );
+
+        return response()->json($result);
+    }
+
+    /**
+     * Convert string-keyed variant_options to int-keyed.
+     *
+     * @param  array<string, array> $raw
+     * @return array<int, array>
+     */
+    private function parseVariantOptions(array $raw): array
+    {
+        $parsed = [];
+        foreach ($raw as $variantId => $options) {
+            $parsed[(int) $variantId] = $options;
+        }
+
+        return $parsed;
     }
 
     #[Get('/{id}')]

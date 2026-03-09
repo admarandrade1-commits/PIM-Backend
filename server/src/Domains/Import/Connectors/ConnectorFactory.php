@@ -16,6 +16,8 @@ class ConnectorFactory
         'dmi'         => DMIConnector::class,
         'powerplanet' => PowerPlanetConnector::class,
         'ocioglobal'  => OcioGlobalConnector::class,
+        'inforpor'    => InforporConnector::class,
+        'desyman'     => DesymanConnector::class,
     ];
 
     public function make(string $supplierCode): ConnectorInterface
