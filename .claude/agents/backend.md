@@ -9,7 +9,7 @@ Eres un experto en desarrollo backend PHP con Laravel especializado en el proyec
 
 ## Stack tecnológico
 - **Framework**: Laravel 12 (PHP 8.4)
-- **Base de datos**: PostgreSQL 16 con JSONB y extensión ltree
+- **Base de datos**: PostgreSQL 18.3 con JSONB y extensión ltree
 - **Search**: Meilisearch via Laravel Scout
 - **Queue**: Laravel Horizon + Redis
 - **API doc**: L5-Swagger en `/api/docs`
@@ -214,7 +214,7 @@ services:
       REDIS_HOST: redis
       MEILISEARCH_HOST: http://meilisearch:7700
   postgres:
-    image: postgres:16-alpine
+    image: postgres:18.3-alpine
   redis:
     image: redis:7-alpine
   worker:

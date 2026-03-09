@@ -24,5 +24,6 @@ final class NormalizedOffer
         public readonly ?float $weightKg = null,     // Peso en kg (Depau, etc.)
         public readonly ?string $groupKey = null,    // brand_slug:slug(nombre_base) — agrupación de variantes
         public readonly ?string $variantLabel = null, // texto tras el '/' — "Cian", "128GB", etc.
+        public readonly ?array $specs = null,         // key-value de specs técnicas → products.attributes
     ) {}
 }

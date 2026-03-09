@@ -10,7 +10,7 @@ Backend REST para gestión de información de productos (PIM) multi-proveedor, c
 |---|---|
 | **PHP 8.4 + Laravel 12** | Framework 
 | **Laravel Octane (RoadRunner)** | Servidor HTTP 
-| **PostgreSQL 16** | Base de datos 
+| **PostgreSQL 18.3** | Base de datos
 | **Meilisearch** | Búsqueda full-text 
 | **Redis** | Cache + Queue 
 | **Laravel Horizon** | Monitor de colas 

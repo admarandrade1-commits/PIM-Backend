@@ -7,6 +7,7 @@ namespace Domains\Import\Connectors;
 use Domains\Import\DTOs\NormalizedOffer;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class LameeConnector implements ConnectorInterface
 {
@@ -46,6 +47,9 @@ class LameeConnector implements ConnectorInterface
 
         foreach ($items as $item) {
             try {
+                $name  = $item['description'] ?? null;
+                $brand = $item['manufacturer'] ?? null;
+
                 $offers[] = new NormalizedOffer(
                     supplierSku: (string) ($item['sku'] ?? ''),
                     barcode: isset($item['ean']) && $item['ean'] !== '' ? (string) $item['ean'] : null,
@@ -54,12 +58,15 @@ class LameeConnector implements ConnectorInterface
                     price: isset($item['pvpr']) && $item['pvpr'] !== '' ? (float) $item['pvpr'] : null,
                     currency: 'EUR',
                     url: $item['product_link'] ?? null,
-                    name: $item['description'] ?? null,
-                    brand: $item['manufacturer'] ?? null,
+                    name: $name,
+                    brand: $brand,
                     category: $item['family'] ?? null,
                     subcategory: $item['type'] ?? null,
                     imageUrl: $item['image_link'] ?? null,
                     platform: $item['platform'] ?? null,
+                    groupKey: ($brand !== null && $name !== null)
+                        ? Str::slug($brand) . ':' . Str::slug($name)
+                        : null,
                 );
             } catch (\Throwable $e) {
                 Log::channel('import')->warning('[lamee] Producto saltado: '.$e->getMessage(), [

@@ -8,6 +8,7 @@ use Domains\Import\DTOs\NormalizedOffer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class DMIConnector implements ConnectorInterface
 {
@@ -169,6 +170,8 @@ class DMIConnector implements ConnectorInterface
 
     private function normalizeCatalogItem(array $item): NormalizedOffer
     {
+        $specs = $this->extractSpecs($item['extra'] ?? null);
+
         // Free heavy fields we never use before extracting useful data
         unset($item['extra'], $item['marketingText'], $item['taxes'], $item['logistics']);
 
@@ -183,6 +186,8 @@ class DMIConnector implements ConnectorInterface
         $ean = isset($item['ean']) && $item['ean'] !== '' ? (string) $item['ean'] : null;
         $cost = isset($priceData['wholesalePrice']) ? (float) $priceData['wholesalePrice'] : 0.0;
         $retailPrice = isset($priceData['retailPrice']) ? (float) $priceData['retailPrice'] : null;
+        $name = $item['name'] ?? null;
+        $brand = $item['manufacturer'] ?? null;
 
         return new NormalizedOffer(
             supplierSku: (string) ($item['productId'] ?? ''),
@@ -192,12 +197,53 @@ class DMIConnector implements ConnectorInterface
             price: $retailPrice,
             currency: 'EUR',
             url: $item['url'] ?? null,
-            name: $item['name'] ?? null,
-            brand: $item['manufacturer'] ?? null,
+            name: $name,
+            brand: $brand,
             category: $item['category'] ?? null,
             subcategory: $item['subCategory'] ?? null,
             imageUrl: $imageUrl,
+            groupKey: ($brand !== null && $name !== null)
+                ? Str::slug($brand) . ':' . Str::slug($name)
+                : null,
+            specs: $specs ?: null,
         );
+    }
+
+    /**
+     * Extract specs from the DMI `extra` field.
+     * Supports two common structures:
+     *   - Array of objects: [{name: "Color", value: "Negro"}, ...]
+     *   - Flat map: {color: "Negro", storage: "128GB"}
+     */
+    private function extractSpecs(mixed $extra): array
+    {
+        if (empty($extra) || ! is_array($extra)) {
+            return [];
+        }
+
+        $specs = [];
+
+        // Array of {name, value} objects
+        if (isset($extra[0]) && is_array($extra[0])) {
+            foreach ($extra as $spec) {
+                $key   = isset($spec['name'])  ? Str::slug((string) $spec['name'])  : null;
+                $value = $spec['value'] ?? $spec['val'] ?? null;
+                if ($key !== null && $key !== '' && $value !== null && $value !== '') {
+                    $specs[$key] = $value;
+                }
+            }
+
+            return $specs;
+        }
+
+        // Flat associative map
+        foreach ($extra as $key => $value) {
+            if (is_string($key) && $key !== '' && $value !== null && $value !== '') {
+                $specs[Str::slug($key)] = $value;
+            }
+        }
+
+        return $specs;
     }
 
     private function normalizeStockPriceItem(array $item, string $barcode): NormalizedOffer

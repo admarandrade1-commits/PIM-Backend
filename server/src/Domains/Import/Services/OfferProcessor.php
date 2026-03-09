@@ -299,10 +299,17 @@ class OfferProcessor
             $this->media->attachToProduct($product->id, $mediaModel->id, true, 0);
         }
 
+        $attrUpdates = [];
         if ($offer->platform !== null) {
+            $attrUpdates['platform'] = $offer->platform;
+        }
+        if (! empty($offer->specs)) {
+            $attrUpdates = [...$attrUpdates, ...$offer->specs];
+        }
+        if (! empty($attrUpdates)) {
             $currentAttrs = $product->attributes ?? [];
             $this->products->updateById($product->id, [
-                'attributes' => [...$currentAttrs, 'platform' => $offer->platform],
+                'attributes' => [...$currentAttrs, ...$attrUpdates],
             ]);
         }
     }

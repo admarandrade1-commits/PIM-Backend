@@ -6,6 +6,7 @@ namespace Domains\Import\Connectors;
 
 use Domains\Import\DTOs\NormalizedOffer;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class OcioGlobalConnector implements ConnectorInterface
@@ -216,7 +217,9 @@ class OcioGlobalConnector implements ConnectorInterface
             category: $category,
             imageUrl: null,
             weightKg: $weightKg,
-            groupKey: null,
+            groupKey: ($brand !== null && $name !== null)
+                ? Str::slug($brand) . ':' . Str::slug($name)
+                : null,
             variantLabel: null,
         );
     }

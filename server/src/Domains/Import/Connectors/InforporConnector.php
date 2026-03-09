@@ -7,6 +7,7 @@ namespace Domains\Import\Connectors;
 use Domains\Import\DTOs\NormalizedOffer;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class InforporConnector implements ConnectorInterface
 {
@@ -227,6 +228,10 @@ XML;
             }
         }
 
+        $groupKey = ($brand !== null && $name !== null)
+            ? Str::slug($brand) . ':' . Str::slug($name)
+            : null;
+
         return new NormalizedOffer(
             supplierSku: $sku,
             barcode: $barcode,
@@ -239,6 +244,7 @@ XML;
             imageUrl: $imageUrl,
             weightKg: $weightKg,
             currency: 'EUR',
+            groupKey: $groupKey,
         );
     }
 
