@@ -145,5 +145,13 @@ final class EloquentProductRepository implements ProductRepositoryInterface
                 fn ($q) => $q->where('is_winner', true)->where('stock', '>', 0)
             );
         }
+
+        if (! empty($filters['updated_after'])) {
+            $query->where('updated_at', '>=', $filters['updated_after']);
+        }
+
+        if (! empty($filters['updated_before'])) {
+            $query->where('updated_at', '<=', $filters['updated_before']);
+        }
     }
 }
