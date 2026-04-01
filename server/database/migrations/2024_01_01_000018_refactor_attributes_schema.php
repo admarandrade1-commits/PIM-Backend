@@ -18,7 +18,7 @@ return new class extends Migration
 
         // 2. Añadir columna products.group_key (columna dedicada, índice único)
         Schema::table('products', function (Blueprint $table): void {
-            $table->string('group_key', 200)->nullable()->after('sku');
+            $table->string('group_key', 500)->nullable()->after('sku');
         });
 
         // El índice GIN sobre group_key no aplica — usamos btree para VARCHAR
