@@ -22,7 +22,6 @@ class OcioGlobalConnector implements ConnectorInterface
     private const COL_CATEGORY   = 'Categoría';
     private const COL_STOCK_PFX  = 'Stock disponible';
     private const COL_PVPR       = 'PVPR';
-    private const COL_NETO       = 'Neto';
     private const COL_WEIGHT     = 'GROSS WEIGHT (kgs)';
     private const COL_BRAND      = 'Manufacturer';
 
@@ -147,7 +146,7 @@ class OcioGlobalConnector implements ConnectorInterface
             }
         }
 
-        $required = [self::COL_SKU, self::COL_NETO];
+        $required = [self::COL_SKU, self::COL_PVPR];
         $missing  = array_filter($required, fn ($col) => ! isset($index[$col]));
 
         if ($missing !== []) {
@@ -173,15 +172,7 @@ class OcioGlobalConnector implements ConnectorInterface
             return null;
         }
 
-        // Neto comes as a native float from PhpSpreadsheet
-        $costRaw = $getRaw(self::COL_NETO);
-        $cost    = is_numeric($costRaw) ? (float) $costRaw : $this->parseEuropeanDecimal($get(self::COL_NETO));
-
-        if ($cost <= 0) {
-            return null;
-        }
-
-        // PVPR uses comma decimal ("39,99") or may arrive as a native float
+        // PVPR comes as a native float from PhpSpreadsheet
         $pvprRaw = $getRaw(self::COL_PVPR);
         $pvpr    = match (true) {
             is_float($pvprRaw) || is_int($pvprRaw) => (float) $pvprRaw,
@@ -189,6 +180,13 @@ class OcioGlobalConnector implements ConnectorInterface
             default                                 => null,
         };
         $pvpr = ($pvpr !== null && ($pvpr <= 0 || $pvpr > 99_999_999)) ? null : $pvpr;
+
+        // Neto is now a formula in the xlsx: ROUND(PVPR / 1.21, 2)
+        $cost = $pvpr !== null ? round($pvpr / 1.21, 2) : 0.0;
+
+        if ($cost <= 0) {
+            return null;
+        }
 
         $barcode = $this->resolveEan($getRaw(self::COL_EAN));
 
