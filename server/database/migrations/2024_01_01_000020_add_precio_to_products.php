@@ -11,14 +11,14 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->decimal('precio', 10, 2)->nullable()->after('pricing_mode');
+            $table->decimal('price', 10, 2)->nullable()->after('pricing_mode');
         });
     }
 
     public function down(): void
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->dropColumn('precio');
+            $table->dropColumn('price');
         });
     }
 };

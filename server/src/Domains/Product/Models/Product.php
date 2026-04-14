@@ -32,13 +32,13 @@ class Product extends Model
         'group_key',
         'attributes',
         'pricing_mode',
-        'precio',
+        'price',
         'status',
     ];
 
     protected $casts = [
         'attributes' => 'array',
-        'precio' => 'decimal:2',
+        'price' => 'decimal:2',
     ];
 
     const CREATED_AT = 'created_at';
