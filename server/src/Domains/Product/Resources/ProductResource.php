@@ -85,6 +85,7 @@ class ProductResource extends JsonResource
             'supplierPricing' => $supplierPricing,
             'specs' => $this->attributes ?? (object) [],
             'descriptions' => $descriptions,
+            'precio' => $this->precio !== null ? (float) $this->precio : 0.00,
             'pricingMode' => $this->pricing_mode,
             'groupKey' => $this->group_key,
             'createdAt' => $this->created_at?->toIso8601String(),
