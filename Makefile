@@ -68,3 +68,9 @@ horizon-reset:  ## Resetea Horizon completo (jobs, failed, métricas, logs)
 	docker compose exec api php artisan horizon:terminate
 	docker compose exec redis redis-cli FLUSHDB
 	docker compose restart worker
+
+recalculate-test: ## Hace un test de recalculate-prices y devuelve los productos que se actualizarian.
+	docker compose exec api php artisan pricing:recalculate-auto --dry-run
+
+recalculate-prices: ## Recalcula los precios de los productos basandose en el precio de coste sin tener que hacer importacion desde 0
+	docker compose exec api php artisan pricing:recalculate-auto
