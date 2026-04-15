@@ -21,6 +21,12 @@ interface SupplierOfferRepositoryInterface
     public function findWinner(int $variantId): ?SupplierOffer;
 
     /**
+     * Returns the winner offer for a variant, or the cheapest offer as fallback
+     * (e.g. when all stock is 0 and no winner has been assigned).
+     */
+    public function findBestOffer(int $variantId): ?SupplierOffer;
+
+    /**
      * Recalculate winners for all variants affected by the supplier.
      * Only processes products with pricing_mode = 'auto'.
      * Returns affected product IDs for reindexing.

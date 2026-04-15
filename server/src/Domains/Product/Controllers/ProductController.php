@@ -240,6 +240,25 @@ class ProductController extends Controller
         return new ProductResource($product);
     }
 
+    #[Post('/{id}/reset-sale-price')]
+    #[OA\Post(
+        path: '/products/{id}/reset-sale-price',
+        operationId: 'resetSalePrice',
+        summary: 'Reset sale price to automatic calculation based on winner cost',
+        tags: ['Products'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        responses: [
+            new OA\Response(response: 200, description: 'Updated product', content: new OA\JsonContent(ref: '#/components/schemas/Product')),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+        ]
+    )]
+    public function resetSalePrice(string $id): ProductResource
+    {
+        $product = $this->productService->resetSalePriceToAuto((int) $id);
+
+        return new ProductResource($product);
+    }
+
     #[Get('/{id}/similar')]
     #[OA\Get(
         path: '/products/{id}/similar',

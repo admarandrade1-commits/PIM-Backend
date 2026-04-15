@@ -49,6 +49,14 @@ final class EloquentSupplierOfferRepository implements SupplierOfferRepositoryIn
             ->first();
     }
 
+    public function findBestOffer(int $variantId): ?SupplierOffer
+    {
+        return $this->findWinner($variantId)
+            ?? SupplierOffer::where('variant_id', $variantId)
+                ->orderBy('cost')
+                ->first();
+    }
+
     /**
      * Recalculate winners using raw SQL window functions (performance-critical).
      * Only processes products with pricing_mode = 'auto'.

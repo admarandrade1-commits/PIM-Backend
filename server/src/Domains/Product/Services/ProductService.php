@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domains\Product\Services;
 
 use Domains\Pricing\Repositories\Contracts\SupplierOfferRepositoryInterface;
+use Domains\Pricing\Services\SalePriceCalculator;
 use Domains\Product\Models\Product;
 use Domains\Product\Repositories\Contracts\ProductRepositoryInterface;
 use Domains\Shared\Repositories\Contracts\TranslationRepositoryInterface;
@@ -40,6 +41,7 @@ final class ProductService
         private readonly TranslationRepositoryInterface $translations,
         private readonly SupplierOfferRepositoryInterface $supplierOffers,
         private readonly SlugService $slugService,
+        private readonly SalePriceCalculator $salePriceCalculator,
     ) {}
 
     public function findOrFail(int $id): Product
@@ -151,21 +153,40 @@ final class ProductService
 
     private function updateWinnerPricing(Product $product, array $data): void
     {
-        $variant = $product->variants()->first();
-        if ($variant === null) {
-            return;
-        }
-
-        $priceData = [];
         if (isset($data['cost_price'])) {
-            $priceData['cost'] = $data['cost_price'];
-        }
-        if (isset($data['sale_price'])) {
-            $priceData['price'] = $data['sale_price'];
+            $variant = $product->variants()->first();
+            if ($variant !== null) {
+                $this->supplierOffers->updateWinner($variant->id, ['cost' => $data['cost_price']]);
+            }
         }
 
-        if (! empty($priceData)) {
-            $this->supplierOffers->updateWinner($variant->id, $priceData);
+        if (isset($data['sale_price'])) {
+            $this->products->updateById($product->id, [
+                'price'           => $data['sale_price'],
+                'sale_price_mode' => 'manual',
+            ]);
         }
+    }
+
+    public function resetSalePriceToAuto(int $id): Product
+    {
+        $product = $this->products->findByIdOrFail($id);
+        $variant = $product->variants()->first();
+
+        // findBestOffer: winner first, cheapest offer as fallback (handles stock=0 edge case)
+        $bestOffer = $variant !== null
+            ? $this->supplierOffers->findBestOffer($variant->id)
+            : null;
+
+        $newPrice = $bestOffer !== null
+            ? $this->salePriceCalculator->calculate((float) $bestOffer->cost)
+            : null;
+
+        $this->products->updateById($id, [
+            'price'           => $newPrice,
+            'sale_price_mode' => 'auto',
+        ]);
+
+        return $this->products->findByIdOrFail($id, self::WITH_SHOW);
     }
 }

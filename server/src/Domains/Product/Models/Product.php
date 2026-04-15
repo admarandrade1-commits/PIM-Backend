@@ -33,6 +33,7 @@ class Product extends Model
         'attributes',
         'pricing_mode',
         'price',
+        'sale_price_mode',
         'status',
     ];
 

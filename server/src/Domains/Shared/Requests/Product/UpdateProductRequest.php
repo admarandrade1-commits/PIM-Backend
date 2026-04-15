@@ -36,6 +36,8 @@ class UpdateProductRequest extends FormRequest
             'descriptions.*.title' => ['sometimes', 'string', 'max:500'],
             'descriptions.*.description' => ['sometimes', 'nullable', 'string'],
             'winner_supplier_name' => ['sometimes', 'string', 'max:255'],
+            'cost_price' => ['sometimes', 'numeric', 'min:0'],
+            'sale_price' => ['sometimes', 'numeric', 'min:0'],
         ];
     }
 

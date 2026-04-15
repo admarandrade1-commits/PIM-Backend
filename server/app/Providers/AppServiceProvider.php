@@ -10,6 +10,7 @@ use Domains\Catalog\Services\CategoryService;
 use Domains\Import\Services\CsvParser;
 use Domains\Import\Services\ImportService;
 use Domains\Media\Services\MediaService;
+use Domains\Pricing\Services\SalePriceCalculator;
 use Domains\Pricing\Services\SupplierService;
 use Domains\Product\Services\ProductGroupingService;
 use Domains\Product\Services\ProductMergeService;
@@ -26,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(SalePriceCalculator::class);
         $this->app->singleton(SlugService::class);
         $this->app->singleton(CsvParser::class);
         $this->app->singleton(ImportService::class);

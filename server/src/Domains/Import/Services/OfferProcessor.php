@@ -10,6 +10,7 @@ use Domains\Import\DTOs\NormalizedOffer;
 use Domains\Media\Repositories\Contracts\MediaRepositoryInterface;
 use Domains\Pricing\Repositories\Contracts\SupplierOfferRepositoryInterface;
 use Domains\Pricing\Repositories\Contracts\SupplierRepositoryInterface;
+use Domains\Pricing\Services\SalePriceCalculator;
 use Domains\Product\Models\Product;
 use Domains\Product\Repositories\Contracts\ProductRepositoryInterface;
 use Domains\Product\Repositories\Contracts\VariantRepositoryInterface;
@@ -29,6 +30,7 @@ class OfferProcessor
         private readonly MediaRepositoryInterface $media,
         private readonly TranslationRepositoryInterface $translations,
         private readonly SupplierRepositoryInterface $suppliers,
+        private readonly SalePriceCalculator $salePriceCalculator,
     ) {}
 
     /**
@@ -114,6 +116,8 @@ class OfferProcessor
             $affectedProductIds = $this->supplierOffers->recalculateWinners($supplier->id);
 
             if (! empty($affectedProductIds)) {
+                $this->recalculateAutoPrices($affectedProductIds);
+
                 $this->products->reindexForSearch(
                     $affectedProductIds,
                     ['translations', 'brand', 'variants.supplierOffers.supplier', 'categories.translations']
@@ -311,6 +315,70 @@ class OfferProcessor
             $this->products->updateById($product->id, [
                 'attributes' => [...$currentAttrs, ...$attrUpdates],
             ]);
+        }
+    }
+
+    /**
+     * Recalcula el precio de venta automático para los productos en modo 'auto'.
+     * Usa una sola query para obtener el coste ganador de cada producto afectado.
+     *
+     * @param int[] $productIds
+     */
+    /**
+     * Recalcula el precio de venta automático para los productos en modo 'auto'.
+     * Primera pasada: usa el coste de la oferta ganadora (is_winner=true).
+     * Segunda pasada: para los que no tienen ganador (sin stock), usa la oferta más barata.
+     *
+     * @param int[] $productIds
+     */
+    private function recalculateAutoPrices(array $productIds): void
+    {
+        if (empty($productIds)) {
+            return;
+        }
+
+        $updates = [];
+
+        // 1. Productos con oferta ganadora
+        $withWinner = DB::table('products')
+            ->join('variants', 'variants.product_id', '=', 'products.id')
+            ->join('supplier_offers', function ($join): void {
+                $join->on('supplier_offers.variant_id', '=', 'variants.id')
+                    ->where('supplier_offers.is_winner', true);
+            })
+            ->whereIn('products.id', $productIds)
+            ->where('products.sale_price_mode', 'auto')
+            ->select('products.id as product_id', 'supplier_offers.cost')
+            ->get();
+
+        foreach ($withWinner as $row) {
+            $updates[(int) $row->product_id] = (float) $row->cost;
+        }
+
+        // 2. Productos SIN ganador (todo stock=0): usa la oferta más barata como fallback
+        $coveredIds = array_keys($updates);
+        $uncoveredIds = array_values(array_diff($productIds, $coveredIds));
+
+        if (! empty($uncoveredIds)) {
+            $withCheapest = DB::table('products')
+                ->join('variants', 'variants.product_id', '=', 'products.id')
+                ->join('supplier_offers', 'supplier_offers.variant_id', '=', 'variants.id')
+                ->whereIn('products.id', $uncoveredIds)
+                ->where('products.sale_price_mode', 'auto')
+                ->select('products.id as product_id', DB::raw('MIN(supplier_offers.cost) as cost'))
+                ->groupBy('products.id')
+                ->get();
+
+            foreach ($withCheapest as $row) {
+                $updates[(int) $row->product_id] = (float) $row->cost;
+            }
+        }
+
+        // Actualiza precios en un único batch
+        foreach ($updates as $productId => $cost) {
+            DB::table('products')
+                ->where('id', $productId)
+                ->update(['price' => $this->salePriceCalculator->calculate($cost)]);
         }
     }
 
