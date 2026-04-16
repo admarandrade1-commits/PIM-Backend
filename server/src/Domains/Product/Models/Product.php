@@ -96,6 +96,7 @@ class Product extends Model
             'status' => $this->status,
             'cost' => $winnerOffer ? (float) $winnerOffer->cost : null,
             'stock' => $winnerOffer ? (int) $winnerOffer->stock : 0,
+            'has_images' => $this->media->isNotEmpty(),
         ];
     }
 }

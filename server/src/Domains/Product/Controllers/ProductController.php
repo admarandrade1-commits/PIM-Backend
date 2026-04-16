@@ -61,6 +61,7 @@ class ProductController extends Controller
             new OA\Parameter(name: 'min_price', in: 'query', schema: new OA\Schema(type: 'number')),
             new OA\Parameter(name: 'max_price', in: 'query', schema: new OA\Schema(type: 'number')),
             new OA\Parameter(name: 'in_stock', in: 'query', schema: new OA\Schema(type: 'string', enum: ['true', 'false'])),
+            new OA\Parameter(name: 'has_images', in: 'query', schema: new OA\Schema(type: 'string', enum: ['true', 'false'])),
             new OA\Parameter(name: 'updated_after', in: 'query', description: 'ISO 8601 datetime — products updated on or after this date', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-01-01T00:00:00Z')),
             new OA\Parameter(name: 'updated_before', in: 'query', description: 'ISO 8601 datetime — products updated on or before this date', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-12-31T23:59:59Z')),
         ],

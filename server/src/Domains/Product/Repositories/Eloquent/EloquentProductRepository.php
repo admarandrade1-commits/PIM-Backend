@@ -146,6 +146,14 @@ final class EloquentProductRepository implements ProductRepositoryInterface
             );
         }
 
+        if (($filters['has_images'] ?? null) === 'true') {
+            $query->whereHas('media');
+        }
+
+        if (($filters['has_images'] ?? null) === 'false') {
+            $query->whereDoesntHave('media');
+        }
+
         if (! empty($filters['updated_after'])) {
             $query->where('updated_at', '>=', $filters['updated_after']);
         }

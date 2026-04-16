@@ -246,6 +246,12 @@ final class ProductSearchService
         if (($filters['in_stock'] ?? null) === 'true') {
             $filterParts[] = 'stock > 0';
         }
+        if (($filters['has_images'] ?? null) === 'true') {
+            $filterParts[] = 'has_images = true';
+        }
+        if (($filters['has_images'] ?? null) === 'false') {
+            $filterParts[] = 'has_images = false';
+        }
 
         if (! empty($filterParts)) {
             $meiliQuery->options(['filter' => implode(' AND ', $filterParts)]);
