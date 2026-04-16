@@ -31,9 +31,18 @@ final class SalePriceCalculator
 
     public function calculate(float $cost): float
     {
-        $margin = $this->marginForCost($cost);
+        $margin     = $this->marginForCost($cost);
+        $withMargin = $cost * (1 + $margin);
+        $withVat    = $withMargin * 1.21;   // +21% IVA
 
-        return round($cost * (1 + $margin), 2);
+        // Redondeo al .99 superior más cercano.
+        // Paso 1: restamos 0.99 para que el siguiente .99 quede justo en un entero.
+        // Paso 2: ceil() sube al entero superior (si ya era entero exacto, no cambia).
+        // Paso 3: volvemos a sumar 0.99.
+        // Ejemplo: 3.20 → 3.20 - 0.99 = 2.21 → ceil(2.21) = 3 → 3 + 0.99 = 3.99
+        // Ejemplo: 4.00 → 4.00 - 0.99 = 3.01 → ceil(3.01) = 4 → 4 + 0.99 = 4.99
+        // Ejemplo: 3.99 → 3.99 - 0.99 = 3.00 → ceil(3.00) = 3 → 3 + 0.99 = 3.99 (exacto, no sube)
+        return (float) ((int) ceil($withVat - 0.99) + 0.99);
     }
 
     public function marginForCost(float $cost): float
