@@ -15,18 +15,20 @@ namespace Domains\Pricing\Services;
  *  100 – 200 €  → 10 %
  *  200 – 500 €  →  7 %
  *  > 500 €      →  4 %
+ * 
+ * CAMBIADO TODO A 3% TEMPORALMENTE
  */
 final class SalePriceCalculator
 {
     /** @var array<array{limit: float|null, margin: float}> Tramos ordenados de menor a mayor */
     private const TIERS = [
-        ['limit' =>    5.0, 'margin' => 0.20],
-        ['limit' =>   15.0, 'margin' => 0.18],
-        ['limit' =>   50.0, 'margin' => 0.15],
-        ['limit' =>  100.0, 'margin' => 0.12],
-        ['limit' =>  200.0, 'margin' => 0.10],
-        ['limit' =>  500.0, 'margin' => 0.07],
-        ['limit' =>   null, 'margin' => 0.04],
+        ['limit' =>    5.0, 'margin' => 0.03],
+        ['limit' =>   15.0, 'margin' => 0.03],
+        ['limit' =>   50.0, 'margin' => 0.03],
+        ['limit' =>  100.0, 'margin' => 0.03],
+        ['limit' =>  200.0, 'margin' => 0.03],
+        ['limit' =>  500.0, 'margin' => 0.03],
+        ['limit' =>   null, 'margin' => 0.03],
     ];
 
     public function calculate(float $cost): float
