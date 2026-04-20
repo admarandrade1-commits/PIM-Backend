@@ -70,7 +70,7 @@ final class DescriptionGeneratorService
                 : '',
             "El nuevo título debe ser atractivo, memorable, incluir palabras clave relevantes, "
                 . "orientado a conversión y no exceder los 60 caracteres.",
-            "Devuelve únicamente el título final, sin comillas, sin markdown y sin texto adicional.",
+            "Devuelve únicamente el título final, sin comillas, sin markdown, sin HTML y sin texto adicional.",
         ];
 
         $prompt = implode("\n", array_filter($promptLines));
