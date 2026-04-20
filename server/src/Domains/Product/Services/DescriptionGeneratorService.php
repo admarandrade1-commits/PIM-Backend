@@ -40,15 +40,21 @@ final class DescriptionGeneratorService
             'Entregar contenido en HTML simple y limpio.',
         ];
 
-        $chatId = "PIM-product-description-{$product->id}-{$locale}-" . time();
+        $response = Http::withoutVerifying()
+            ->timeout(30)
+            ->post("{$this->erpBaseUrl}/gpt/gptRequest", [
+                'prompt' => implode("\n", $promptLines),
+                'type' => 'Basic',
+                'producto_id' => null,
+            ]);
 
-        return $this->callErpAndPoll($chatId, [
-            'prompt' => implode("\n", $promptLines),
-            'web' => true,
-            'productName' => $title,
-            'domain' => parse_url((string) config('app.url'), PHP_URL_HOST) ?: 'localhost',
-            'productId' => $product->id,
-        ]);
+        $result = trim((string) ($response->json('result') ?? ''));
+
+        if ($result === '') {
+            throw new RuntimeException("ERP /gpt/gptRequest returned an empty result for product {$product->id}.");
+        }
+
+        return $result;
     }
 
     /**
