@@ -154,6 +154,24 @@ final class EloquentProductRepository implements ProductRepositoryInterface
             $query->whereDoesntHave('media');
         }
 
+        if (($filters['has_descriptions'] ?? null) === 'true') {
+            $query->whereHas('translations', fn ($q) => $q
+                ->where('locale', 'es')
+                ->whereNotNull('description')
+                ->where('description', '!=', '')
+            );
+        }
+
+        if (($filters['has_descriptions'] ?? null) === 'false') {
+            $query->where(function ($q): void {
+                $q->whereDoesntHave('translations', fn ($t) => $t->where('locale', 'es'))
+                    ->orWhereHas('translations', fn ($t) => $t
+                        ->where('locale', 'es')
+                        ->where(fn ($s) => $s->whereNull('description')->orWhere('description', ''))
+                    );
+            });
+        }
+
         if (! empty($filters['updated_after'])) {
             $query->where('updated_at', '>=', $filters['updated_after']);
         }

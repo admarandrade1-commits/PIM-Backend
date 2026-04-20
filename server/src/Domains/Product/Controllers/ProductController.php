@@ -9,11 +9,13 @@ use Carbon\Carbon;
 use Domains\Media\Services\MediaService;
 use Domains\Pricing\Repositories\Contracts\PriceHistoryRepositoryInterface;
 use Domains\Product\Resources\ProductResource;
+use Domains\Product\Services\DescriptionGeneratorService;
 use Domains\Product\Services\ProductGroupingService;
 use Domains\Product\Services\ProductMergeService;
 use Domains\Product\Services\ProductSearchService;
 use Domains\Product\Services\ProductService;
 use Domains\Product\Repositories\Contracts\VariantRepositoryInterface;
+use Domains\Shared\Repositories\Contracts\TranslationRepositoryInterface;
 use Domains\Shared\Requests\Media\UploadMediaRequest;
 use Domains\Shared\Requests\Product\ConfirmGroupingRequest;
 use Domains\Shared\Requests\Product\UpdateProductRequest;
@@ -40,6 +42,8 @@ class ProductController extends Controller
         private readonly ProductSearchService $searchService,
         private readonly PriceHistoryRepositoryInterface $priceHistory,
         private readonly VariantRepositoryInterface $variants,
+        private readonly DescriptionGeneratorService $descriptionGenerator,
+        private readonly TranslationRepositoryInterface $translations,
     ) {}
 
     #[Get('/')]
@@ -62,6 +66,7 @@ class ProductController extends Controller
             new OA\Parameter(name: 'max_price', in: 'query', schema: new OA\Schema(type: 'number')),
             new OA\Parameter(name: 'in_stock', in: 'query', schema: new OA\Schema(type: 'string', enum: ['true', 'false'])),
             new OA\Parameter(name: 'has_images', in: 'query', schema: new OA\Schema(type: 'string', enum: ['true', 'false'])),
+            new OA\Parameter(name: 'has_descriptions', in: 'query', description: 'Filter by Spanish description presence (true=has description, false=empty)', schema: new OA\Schema(type: 'string', enum: ['true', 'false'])),
             new OA\Parameter(name: 'updated_after', in: 'query', description: 'ISO 8601 datetime — products updated on or after this date', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-01-01T00:00:00Z')),
             new OA\Parameter(name: 'updated_before', in: 'query', description: 'ISO 8601 datetime — products updated on or before this date', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-12-31T23:59:59Z')),
         ],
@@ -328,6 +333,42 @@ class ProductController extends Controller
         );
 
         return response()->json($data);
+    }
+
+    #[Post('/{id}/optimize-title')]
+    #[OA\Post(
+        path: '/products/{id}/optimize-title',
+        operationId: 'optimizeTitle',
+        summary: 'Generate an SEO-optimized title for a product via AI',
+        tags: ['Products'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                properties: [new OA\Property(property: 'locale', type: 'string', example: 'es', default: 'es')]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Generated title', content: new OA\JsonContent(
+                properties: [new OA\Property(property: 'title', type: 'string')]
+            )),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 502, description: 'ERP AI service error', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+        ]
+    )]
+    public function optimizeTitle(Request $request, string $id): JsonResponse
+    {
+        $locale = $request->input('locale', 'es');
+        $product = $this->productService->findOrFail((int) $id);
+
+        try {
+            $title = $this->descriptionGenerator->optimizeTitle($product, $locale);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
+        }
+
+        $this->translations->updateProductTranslation((int) $id, $locale, ['name' => $title]);
+
+        return response()->json(['title' => $title]);
     }
 
     #[Post('/{id}/media')]

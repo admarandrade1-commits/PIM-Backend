@@ -12,6 +12,7 @@ use Domains\Import\Services\ImportService;
 use Domains\Media\Services\MediaService;
 use Domains\Pricing\Services\SalePriceCalculator;
 use Domains\Pricing\Services\SupplierService;
+use Domains\Product\Services\DescriptionGeneratorService;
 use Domains\Product\Services\ProductGroupingService;
 use Domains\Product\Services\ProductMergeService;
 use Domains\Product\Services\ProductSearchService;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ProductMergeService::class);
         $this->app->singleton(ProductGroupingService::class);
         $this->app->singleton(ProductSearchService::class);
+        $this->app->singleton(DescriptionGeneratorService::class);
     }
 
     public function boot(): void

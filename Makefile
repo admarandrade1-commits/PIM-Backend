@@ -74,3 +74,12 @@ recalculate-test: ## Hace un test de recalculate-prices y devuelve los productos
 
 recalculate-prices: ## Recalcula los precios de los productos basandose en el precio de coste sin tener que hacer importacion desde 0
 	docker compose exec api php artisan pricing:recalculate-auto
+
+generate-descriptions-dry: ## Muestra los productos que recibirían descripción IA sin guardar nada
+	docker compose exec api php artisan descriptions:generate --dry-run
+
+generate-descriptions: ## Genera descripciones SEO con IA para productos con stock e imagen sin descripción
+	docker compose exec api php artisan descriptions:generate
+
+generate-descriptions-titles: ## Genera descripciones SEO + optimiza títulos para productos sin descripción
+	docker compose exec api php artisan descriptions:generate --optimize-titles
