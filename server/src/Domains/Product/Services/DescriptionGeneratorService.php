@@ -18,7 +18,7 @@ final class DescriptionGeneratorService
 
     public function __construct()
     {
-        $this->erpBaseUrl = rtrim((string) config('services.erp.base_url', 'https://discoazul.com/admin_512/api_v2'), '/');
+        $this->erpBaseUrl = rtrim((string) config('services.erp.base_url', 'https://www.discoazul.com/admin_512/api_v2'), '/');
     }
 
     /**
