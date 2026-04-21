@@ -371,6 +371,35 @@ class ProductController extends Controller
         return response()->json(['title' => $title]);
     }
 
+    #[Post('/{id}/generate-description')]
+    #[OA\Post(
+        path: '/products/{id}/generate-description',
+        operationId: 'generateDescription',
+        summary: 'Generate a product description via AI',
+        tags: ['Products'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        responses: [
+            new OA\Response(response: 200, description: 'Generated description', content: new OA\JsonContent(
+                properties: [new OA\Property(property: 'description', type: 'string')]
+            )),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 502, description: 'ERP AI service error', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+        ]
+    )]
+    public function generateDescription(Request $request, string $id): JsonResponse
+    {
+        $locale = $request->input('locale', 'es');
+        $product = $this->productService->findOrFail((int) $id);    
+
+        try {
+            $description = $this->descriptionGenerator->generateDescription($product, $locale);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 502);
+        }
+
+        return response()->json(['description' => $description]);
+    }
+
     #[Post('/{id}/media')]
     #[OA\Post(
         path: '/products/{id}/media',
