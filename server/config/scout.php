@@ -29,7 +29,7 @@ return [
             Product::class => [
                 'filterableAttributes' => [
                     'status', 'brand_slug', 'category_slugs',
-                    'supplier_codes', 'eans', 'cost', 'stock',
+                    'supplier_codes', 'eans', 'cost', 'stock', 'has_images',
                 ],
                 'sortableAttributes'   => ['name', 'cost'],
                 'searchableAttributes' => ['name', 'sku', 'eans', 'brand'],
