@@ -76,6 +76,7 @@ final class DescriptionGeneratorService
                 : '',
             "El nuevo título debe ser atractivo, memorable, incluir palabras clave relevantes, "
                 . "orientado a conversión y no exceder los 60 caracteres.",
+            "No añadas coletillas, eslóganes ni frases de marketing después de un guion o barra vertical (ejemplos prohibidos: '- Envío Gratis', '- Calidad Garantizada', '| Oferta').",
             "Devuelve únicamente el título final, sin comillas, sin markdown, sin HTML y sin texto adicional.",
         ];
 
