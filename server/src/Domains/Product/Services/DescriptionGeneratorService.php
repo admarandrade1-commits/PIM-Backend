@@ -90,13 +90,27 @@ final class DescriptionGeneratorService
                 'producto_id' => null,
             ]);
 
-        $result = trim((string) ($response->json('result') ?? ''));
+        $result = $this->sanitizeTitle((string) ($response->json('result') ?? ''));
 
         if ($result === '') {
             throw new RuntimeException("ERP /gpt/gptRequest returned an empty result for product {$product->id}.");
         }
 
         return $result;
+    }
+
+    public static function cleanTitle(string $title): string
+    {
+        $title = strip_tags($title);
+        $title = (string) preg_replace('/[\r\n\t]+/', ' ', $title);
+        $title = (string) preg_replace('/\s{2,}/', ' ', $title);
+
+        return trim($title);
+    }
+
+    private function sanitizeTitle(string $raw): string
+    {
+        return self::cleanTitle($raw);
     }
 
     private function callErpAndPoll(string $chatId, array $payload): string
