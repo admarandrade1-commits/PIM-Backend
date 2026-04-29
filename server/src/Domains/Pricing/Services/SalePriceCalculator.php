@@ -22,13 +22,13 @@ final class SalePriceCalculator
 {
     /** @var array<array{limit: float|null, margin: float}> Tramos ordenados de menor a mayor */
     private const TIERS = [
-        ['limit' =>    5.0, 'margin' => 0.03],
-        ['limit' =>   15.0, 'margin' => 0.03],
-        ['limit' =>   50.0, 'margin' => 0.03],
-        ['limit' =>  100.0, 'margin' => 0.03],
-        ['limit' =>  200.0, 'margin' => 0.03],
-        ['limit' =>  500.0, 'margin' => 0.03],
-        ['limit' =>   null, 'margin' => 0.03],
+        ['limit' =>    5.0, 'margin' => 0.15],
+        ['limit' =>   15.0, 'margin' => 0.15],
+        ['limit' =>   50.0, 'margin' => 0.15],
+        ['limit' =>  100.0, 'margin' => 0.15],
+        ['limit' =>  200.0, 'margin' => 0.15],
+        ['limit' =>  500.0, 'margin' => 0.15],
+        ['limit' =>   null, 'margin' => 0.15],
     ];
 
     public function calculate(float $cost): float
