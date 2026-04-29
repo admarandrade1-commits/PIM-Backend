@@ -60,6 +60,7 @@ class ProductController extends Controller
             new OA\Parameter(name: 'brand', in: 'query', description: 'Brand slug', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'category', in: 'query', description: 'Category slug', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'supplier', in: 'query', description: 'Supplier code', schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'proveedor_id', in: 'query', description: 'Supplier ID', schema: new OA\Schema(type: 'integer')),
             new OA\Parameter(name: 'ean', in: 'query', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'sku', in: 'query', schema: new OA\Schema(type: 'string')),
             new OA\Parameter(name: 'min_price', in: 'query', schema: new OA\Schema(type: 'number')),

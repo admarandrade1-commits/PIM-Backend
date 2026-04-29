@@ -234,6 +234,9 @@ final class ProductSearchService
         if (! empty($filters['supplier'])) {
             $filterParts[] = 'supplier_codes = "'.addcslashes($filters['supplier'], '"\\').'"';
         }
+        if (! empty($filters['proveedor_id'])) {
+            $filterParts[] = 'supplier_ids = '.(int) $filters['proveedor_id'];
+        }
         if (! empty($filters['ean'])) {
             $filterParts[] = 'eans = "'.addcslashes($filters['ean'], '"\\').'"';
         }

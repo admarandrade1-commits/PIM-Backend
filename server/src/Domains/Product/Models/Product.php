@@ -93,6 +93,9 @@ class Product extends Model
             'supplier_codes' => $this->variants
                 ->flatMap(fn ($v) => $v->supplierOffers->map(fn ($o) => $o->supplier->code))
                 ->filter()->unique()->values()->toArray(),
+            'supplier_ids' => $this->variants
+                ->flatMap(fn ($v) => $v->supplierOffers->pluck('supplier_id'))
+                ->filter()->unique()->values()->toArray(),
             'status' => $this->status,
             'cost' => $winnerOffer ? (float) $winnerOffer->cost : null,
             'stock' => $winnerOffer ? (int) $winnerOffer->stock : 0,

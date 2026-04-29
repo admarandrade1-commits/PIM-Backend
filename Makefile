@@ -83,3 +83,9 @@ generate-descriptions: ## Genera descripciones SEO con IA para productos con sto
 
 generate-descriptions-titles: ## Genera descripciones SEO + optimiza títulos para productos sin descripción
 	docker compose exec api php artisan descriptions:generate --optimize-titles
+
+sanitize-titles-test: ## Ver qué cambiaría sin tocar la BD
+	docker compose exec api php artisan titles:sanitize --dry-run
+
+sanitize-titles: ## Limpiar todo
+	docker compose exec api php artisan titles:sanitize

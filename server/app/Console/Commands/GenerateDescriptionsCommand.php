@@ -17,7 +17,8 @@ class GenerateDescriptionsCommand extends Command
                             {--locale=es : Locale de la descripción a generar (default: es)}
                             {--force : Procesa también productos que ya tienen descripción}
                             {--limit=30 : Máximo de productos a procesar por ejecución (0 = sin límite)}
-                            {--optimize-titles : Optimiza también el título SEO de cada producto}';
+                            {--optimize-titles : Optimiza también el título SEO de cada producto}
+                            {--supplier= : Filtra solo productos cuya oferta ganadora pertenece a este supplier_id}';
 
     protected $description = 'Genera descripciones SEO con IA para productos con stock e imagen que no tienen descripción';
 
@@ -30,6 +31,7 @@ class GenerateDescriptionsCommand extends Command
         $force = $this->option('force');
         $limit = max(0, (int) $this->option('limit'));
         $optimizeTitles = $this->option('optimize-titles');
+        $supplierId = $this->option('supplier') !== null ? (int) $this->option('supplier') : null;
 
         if ($dryRun) {
             $this->info('[DRY-RUN] No se guardarán cambios.');
@@ -57,6 +59,10 @@ class GenerateDescriptionsCommand extends Command
             });
         }
 
+        if ($supplierId !== null) {
+            $query->where('supplier_offers.supplier_id', $supplierId);
+        }
+
         if ($limit > 0) {
             $query->limit($limit);
         }
@@ -70,9 +76,10 @@ class GenerateDescriptionsCommand extends Command
 
         $count = count($productIds);
         $this->info(sprintf(
-            'Procesando %d producto(s) [locale: %s%s]...',
+            'Procesando %d producto(s) [locale: %s%s%s]...',
             $count,
             $locale,
+            $supplierId !== null ? ", supplier: {$supplierId}" : '',
             $optimizeTitles ? ' + títulos' : ''
         ));
 

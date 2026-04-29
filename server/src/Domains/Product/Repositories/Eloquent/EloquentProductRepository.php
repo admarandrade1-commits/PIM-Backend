@@ -109,6 +109,13 @@ final class EloquentProductRepository implements ProductRepositoryInterface
             );
         }
 
+        if (! empty($filters['proveedor_id'])) {
+            $query->whereHas(
+                'variants.supplierOffers',
+                fn ($q) => $q->where('supplier_id', (int) $filters['proveedor_id'])
+            );
+        }
+
         if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
