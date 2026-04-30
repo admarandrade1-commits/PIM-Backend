@@ -127,7 +127,7 @@ class GenerateDescriptionsCommand extends Command
                 }
 
                 if ($optimizeTitles) {
-                    $title = $generator->optimizeTitle($product, $locale);
+                    $title = $generator->optimizeTitle($product, $locale, $description);
                     $translations->updateProductTranslation((int) $productId, $locale, ['name' => $title]);
                 }
 

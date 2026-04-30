@@ -59,24 +59,30 @@ final class DescriptionGeneratorService
 
     /**
      * Generates a single SEO-optimized product title via the ERP generic GPT endpoint.
+     *
+     * @param string|null $generatedDescription Pass the freshly generated description so the title
+     *                                          prompt has full context even before the DB is updated.
      */
-    public function optimizeTitle(Product $product, string $locale): string
+    public function optimizeTitle(Product $product, string $locale, ?string $generatedDescription = null): string
     {
         $translation = $product->translations->firstWhere('locale', $locale);
         $productName = $translation?->name ?: $product->sku;
 
-        $existingDescription = $translation?->description;
+        $descriptionContext = $generatedDescription ?? $translation?->description;
 
         $promptLines = [
             "Actúa como un experto en copywriting y posicionamiento en buscadores (SEM/SEO).",
-            "Optimiza el título SEO de este producto en idioma '{$locale}'.",
+            "Mejora el título SEO de este producto en idioma '{$locale}'.",
             "Título actual: {$productName}",
-            $existingDescription
-                ? "Descripción del producto (úsala como contexto): {$existingDescription}"
+            $descriptionContext
+                ? "Descripción del producto (úsala como contexto): {$descriptionContext}"
                 : '',
-            "El nuevo título debe ser atractivo, memorable, incluir palabras clave relevantes, "
-                . "orientado a conversión y no exceder los 60 caracteres.",
-            "No añadas coletillas, eslóganes ni frases de marketing después de un guion o barra vertical (ejemplos prohibidos: '- Envío Gratis', '- Calidad Garantizada', '| Oferta').",
+            "REGLAS ESTRICTAS:",
+            "1. Conserva íntegramente todos los nombres propios (títulos de juegos, franquicias, marcas, nombres de artistas) exactamente como están escritos, sin traducirlos ni parafrasearlos.",
+            "2. Puedes eliminar códigos de modelo alfanuméricos (ej: A145-0553, referencias internas), especificaciones técnicas redundantes o información irrelevante para el comprador.",
+            "3. Puedes reordenar las palabras para mejorar el SEO, pero no cambies el significado ni la identidad del producto.",
+            "4. El título no debe exceder los 60 caracteres.",
+            "5. No añadas coletillas, eslóganes ni frases de marketing después de un guion o barra vertical (ejemplos prohibidos: '- Envío Gratis', '- Calidad Garantizada', '| Oferta').",
             "Devuelve únicamente el título final, sin comillas, sin markdown, sin HTML y sin texto adicional.",
         ];
 
