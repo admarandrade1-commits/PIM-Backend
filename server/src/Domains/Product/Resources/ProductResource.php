@@ -84,6 +84,7 @@ class ProductResource extends JsonResource
                                             ? round($variant->weight_grams / 1000, 3)
                                             : 0.0,
             'supplierPricing' => $supplierPricing,
+            'platform' => ($this->attributes ?? [])['platform'] ?? null,
             'specs' => $this->attributes ?? (object) [],
             'descriptions' => $descriptions,
             'price' => $this->price !== null ? (float) $this->price : 0.00,
