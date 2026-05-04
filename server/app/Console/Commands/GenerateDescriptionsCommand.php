@@ -18,7 +18,8 @@ class GenerateDescriptionsCommand extends Command
                             {--force : Procesa también productos que ya tienen descripción}
                             {--limit=30 : Máximo de productos a procesar por ejecución (0 = sin límite)}
                             {--optimize-titles : Optimiza también el título SEO de cada producto}
-                            {--supplier= : Filtra solo productos cuya oferta ganadora pertenece a este supplier_id}';
+                            {--supplier= : Filtra solo productos cuya oferta ganadora pertenece a este supplier_id}
+                            {--newest-first : Procesa los productos de mayor a menor id}';
 
     protected $description = 'Genera descripciones SEO con IA para productos con stock e imagen que no tienen descripción';
 
@@ -32,6 +33,7 @@ class GenerateDescriptionsCommand extends Command
         $limit = max(0, (int) $this->option('limit'));
         $optimizeTitles = $this->option('optimize-titles');
         $supplierId = $this->option('supplier') !== null ? (int) $this->option('supplier') : null;
+        $newestFirst = $this->option('newest-first');
 
         if ($dryRun) {
             $this->info('[DRY-RUN] No se guardarán cambios.');
@@ -62,6 +64,8 @@ class GenerateDescriptionsCommand extends Command
         if ($supplierId !== null) {
             $query->where('supplier_offers.supplier_id', $supplierId);
         }
+
+        $query->orderBy('products.id', $newestFirst ? 'desc' : 'asc');
 
         if ($limit > 0) {
             $query->limit($limit);

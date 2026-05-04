@@ -50,7 +50,8 @@ final class EloquentProductRepository implements ProductRepositoryInterface
         $this->applyFilters($query, $filters);
 
         $total = (clone $query)->count();
-        $products = $query->orderBy('id')
+        $direction = ($filters['sort'] ?? '') === 'id_desc' ? 'desc' : 'asc';
+        $products = $query->orderBy('id', $direction)
             ->offset(($page - 1) * $perPage)
             ->limit($perPage)
             ->get();
