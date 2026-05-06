@@ -308,6 +308,167 @@ class ProductController extends Controller
         return response()->json(['merged_into' => $mergedInto]);
     }
 
+    #[Post('/batch-updates-since')]
+    #[OA\Post(
+        path: '/products/batch-updates-since',
+        operationId: 'productBatchUpdatesSince',
+        summary: 'Check price/stock changes for multiple products since a given date. Returns only products with changes.',
+        tags: ['Products'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['since', 'items'],
+                properties: [
+                    new OA\Property(property: 'since', type: 'string', format: 'date-time', example: '2025-01-01T00:00:00Z'),
+                    new OA\Property(
+                        property: 'items',
+                        type: 'array',
+                        maxItems: 500,
+                        items: new OA\Items(
+                            required: ['pay_tpv_id'],
+                            properties: [new OA\Property(property: 'pay_tpv_id', type: 'integer')]
+                        )
+                    ),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Products with changes (empty array if none changed)',
+                content: new OA\JsonContent(
+                    type: 'array',
+                    items: new OA\Items(
+                        properties: [
+                            new OA\Property(property: 'pay_tpv_id', type: 'integer'),
+                            new OA\Property(property: 'price', type: 'number', format: 'float', nullable: true),
+                            new OA\Property(property: 'stock', type: 'integer'),
+                            new OA\Property(property: 'priceChanged', type: 'boolean'),
+                            new OA\Property(property: 'stockChanged', type: 'boolean'),
+                        ]
+                    )
+                )
+            ),
+            new OA\Response(response: 422, description: 'Validation error'),
+        ]
+    )]
+    public function batchUpdatesSince(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'since' => ['required', 'date'],
+            'items' => ['required', 'array', 'min:1', 'max:500'],
+            'items.*.pay_tpv_id' => ['required', 'integer'],
+        ]);
+
+        $since = Carbon::parse($validated['since']);
+        $productIds = array_values(array_unique(array_column($validated['items'], 'pay_tpv_id')));
+
+        $latestPrices = DB::table('price_history')
+            ->select(DB::raw('DISTINCT ON (product_id) product_id, sale_price, recorded_at'))
+            ->whereIn('product_id', $productIds)
+            ->orderByRaw('product_id, recorded_at DESC')
+            ->get()
+            ->keyBy('product_id');
+
+        $baselinePrices = DB::table('price_history')
+            ->select(DB::raw('DISTINCT ON (product_id) product_id, sale_price'))
+            ->whereIn('product_id', $productIds)
+            ->where('recorded_at', '<=', $since)
+            ->orderByRaw('product_id, recorded_at DESC')
+            ->get()
+            ->keyBy('product_id');
+
+        $winnerOffers = DB::table('supplier_offers as so')
+            ->join('variants as v', 'so.variant_id', '=', 'v.id')
+            ->select('v.product_id', 'so.stock', 'so.updated_at')
+            ->whereIn('v.product_id', $productIds)
+            ->where('so.is_winner', true)
+            ->get()
+            ->keyBy('product_id');
+
+        $results = [];
+        foreach ($productIds as $productId) {
+            $latest = $latestPrices->get($productId);
+            $baseline = $baselinePrices->get($productId);
+            $offer = $winnerOffers->get($productId);
+
+            $priceChanged = $baseline !== null
+                && $latest !== null
+                && Carbon::parse($latest->recorded_at) > $since
+                && (float) $latest->sale_price !== (float) $baseline->sale_price;
+
+            $stockChanged = $offer !== null && Carbon::parse($offer->updated_at) > $since;
+
+            if ($priceChanged || $stockChanged) {
+                $results[] = [
+                    'pay_tpv_id' => $productId,
+                    'price' => $latest !== null ? (float) $latest->sale_price : null,
+                    'stock' => $offer !== null ? (int) $offer->stock : 0,
+                    'priceChanged' => $priceChanged,
+                    'stockChanged' => $stockChanged,
+                ];
+            }
+        }
+
+        return response()->json($results);
+    }
+
+    #[Get('/{id}/updates-since')]
+    #[OA\Get(
+        path: '/products/{id}/updates-since',
+        operationId: 'productUpdatesSince',
+        summary: 'Check if price or stock changed since a given date',
+        tags: ['Products'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'since', in: 'query', required: true, description: 'ISO 8601 date or datetime', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-01-01T00:00:00Z')),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Price/stock change status',
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: 'hasChanges', type: 'boolean'),
+                        new OA\Property(property: 'price', type: 'number', format: 'float', nullable: true),
+                        new OA\Property(property: 'stock', type: 'integer'),
+                        new OA\Property(property: 'priceChanged', type: 'boolean'),
+                        new OA\Property(property: 'stockChanged', type: 'boolean'),
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: 'Not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 422, description: 'Invalid or missing since parameter'),
+        ]
+    )]
+    public function updatesSince(Request $request, string $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'since' => ['required', 'date'],
+        ]);
+
+        $since = Carbon::parse($validated['since']);
+        $product = $this->productService->findOrFail((int) $id);
+
+        $priceChanged = $this->priceHistory->hasPriceChangedSince($product->id, $since);
+        $latest = $this->priceHistory->findLatest($product->id);
+
+        $winnerOffer = $product->variants
+            ->flatMap(fn ($v) => $v->supplierOffers)
+            ->firstWhere('is_winner', true);
+
+        $stockChanged = $winnerOffer !== null && $winnerOffer->updated_at > $since;
+        $currentStock = $winnerOffer ? (int) $winnerOffer->stock : 0;
+
+        return response()->json([
+            'hasChanges' => $priceChanged || $stockChanged,
+            'price' => $latest !== null ? (float) $latest->sale_price : null,
+            'stock' => $currentStock,
+            'priceChanged' => $priceChanged,
+            'stockChanged' => $stockChanged,
+        ]);
+    }
+
     #[Get('/{id}/price-history')]
     #[OA\Get(
         path: '/products/{id}/price-history',

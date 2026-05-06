@@ -11,4 +11,8 @@ interface PriceHistoryRepositoryInterface
 {
     /** @return Collection<int, PriceHistory> */
     public function findByProduct(int $productId, int $limit = 15): Collection;
+
+    public function findLatest(int $productId): ?PriceHistory;
+
+    public function hasPriceChangedSince(int $productId, \Carbon\Carbon $since): bool;
 }

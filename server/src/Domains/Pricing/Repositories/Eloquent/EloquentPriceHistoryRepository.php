@@ -17,4 +17,30 @@ final class EloquentPriceHistoryRepository implements PriceHistoryRepositoryInte
             ->limit($limit)
             ->get();
     }
+
+    public function findLatest(int $productId): ?PriceHistory
+    {
+        return PriceHistory::where('product_id', $productId)
+            ->orderBy('recorded_at', 'desc')
+            ->first();
+    }
+
+    public function hasPriceChangedSince(int $productId, \Carbon\Carbon $since): bool
+    {
+        $baseline = PriceHistory::where('product_id', $productId)
+            ->where('recorded_at', '<=', $since)
+            ->orderBy('recorded_at', 'desc')
+            ->value('sale_price');
+
+        if ($baseline === null) {
+            return false;
+        }
+
+        $latest = PriceHistory::where('product_id', $productId)
+            ->where('recorded_at', '>', $since)
+            ->orderBy('recorded_at', 'desc')
+            ->value('sale_price');
+
+        return $latest !== null && (float) $latest !== (float) $baseline;
+    }
 }
