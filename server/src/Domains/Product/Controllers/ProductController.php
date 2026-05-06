@@ -380,17 +380,24 @@ class ProductController extends Controller
 
         $winnerOffers = DB::table('supplier_offers as so')
             ->join('variants as v', 'so.variant_id', '=', 'v.id')
-            ->select('v.product_id', 'so.stock', 'so.updated_at')
+            ->select('v.product_id', 'so.stock', 'so.price', 'so.updated_at')
             ->whereIn('v.product_id', $productIds)
             ->where('so.is_winner', true)
             ->get()
             ->keyBy('product_id');
+
+        $productPrices = DB::table('products')
+            ->select('id', 'price')
+            ->whereIn('id', $productIds)
+            ->get()
+            ->keyBy('id');
 
         $results = [];
         foreach ($productIds as $productId) {
             $latest = $latestPrices->get($productId);
             $baseline = $baselinePrices->get($productId);
             $offer = $winnerOffers->get($productId);
+            $product = $productPrices->get($productId);
 
             $priceChanged = $baseline !== null
                 && $latest !== null
@@ -400,9 +407,13 @@ class ProductController extends Controller
             $stockChanged = $offer !== null && Carbon::parse($offer->updated_at) > $since;
 
             if ($priceChanged || $stockChanged) {
+                $currentPrice = $product?->price !== null
+                    ? (float) $product->price
+                    : ($offer?->price !== null ? (float) $offer->price : null);
+
                 $results[] = [
                     'pay_tpv_id' => $productId,
-                    'price' => $latest !== null ? (float) $latest->sale_price : null,
+                    'price' => $currentPrice,
                     'stock' => $offer !== null ? (int) $offer->stock : 0,
                     'priceChanged' => $priceChanged,
                     'stockChanged' => $stockChanged,
@@ -429,6 +440,7 @@ class ProductController extends Controller
                 description: 'Price/stock change status',
                 content: new OA\JsonContent(
                     properties: [
+                        new OA\Property(property: 'pay_tpv_id', type: 'integer'),
                         new OA\Property(property: 'hasChanges', type: 'boolean'),
                         new OA\Property(property: 'price', type: 'number', format: 'float', nullable: true),
                         new OA\Property(property: 'stock', type: 'integer'),
@@ -451,7 +463,6 @@ class ProductController extends Controller
         $product = $this->productService->findOrFail((int) $id);
 
         $priceChanged = $this->priceHistory->hasPriceChangedSince($product->id, $since);
-        $latest = $this->priceHistory->findLatest($product->id);
 
         $winnerOffer = $product->variants
             ->flatMap(fn ($v) => $v->supplierOffers)
@@ -460,9 +471,14 @@ class ProductController extends Controller
         $stockChanged = $winnerOffer !== null && $winnerOffer->updated_at > $since;
         $currentStock = $winnerOffer ? (int) $winnerOffer->stock : 0;
 
+        $currentPrice = $product->price !== null
+            ? (float) $product->price
+            : ($winnerOffer?->price !== null ? (float) $winnerOffer->price : null);
+
         return response()->json([
+            'pay_tpv_id' => $product->id,
             'hasChanges' => $priceChanged || $stockChanged,
-            'price' => $latest !== null ? (float) $latest->sale_price : null,
+            'price' => $currentPrice,
             'stock' => $currentStock,
             'priceChanged' => $priceChanged,
             'stockChanged' => $stockChanged,
