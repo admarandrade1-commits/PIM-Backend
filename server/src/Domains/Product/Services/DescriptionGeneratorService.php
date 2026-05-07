@@ -23,28 +23,58 @@ final class DescriptionGeneratorService
 
     /**
      * Generates an SEO-oriented product description in the given locale via the ERP API.
-     * Replicates the prompt logic from ProductContent.tsx::requestGeneratedDescription.
      */
     public function generateDescription(Product $product, string $locale): string
     {
-        $translation = $product->translations->firstWhere('locale', $locale);
-        $title = $translation?->name ?: $product->sku;
-        $existingDescription = $translation?->description;
+        $product->loadMissing(['brand', 'categories.translations']);
 
-        $promptLines = [
-            "Genera una descripcion de producto en {$locale} orientada a SEO, clara, con subtitulos y listas.",
-            "Nombre del producto: {$title}",
-            $existingDescription
-                ? "Tomar como base: {$existingDescription}"
-                : 'Crear contenido desde cero.',
-            'Entregar contenido en HTML simple y limpio.',
+        $translation = $product->translations->firstWhere('locale', $locale);
+        $title       = $translation?->name ?: $product->sku;
+
+        $lines = [
+            "Redacta en {$locale} la descripción HTML de este producto (~450 palabras). Usa <h2>, <h3>, <ul>/<ol>. Prohibido: mencionar SEO, testimonios inventados, conclusión final.",
+            "Nombre: {$title}",
         ];
+
+        if ($brand = $product->brand?->name) {
+            $lines[] = "Marca: {$brand}";
+        }
+
+        $primaryCategory = $product->categories
+            ->sortByDesc(fn ($c) => $c->pivot->is_primary)
+            ->first();
+        $categoryName = $primaryCategory?->translations->firstWhere('locale', $locale)?->name
+            ?? $primaryCategory?->translations->firstWhere('locale', 'es')?->name;
+        if ($categoryName) {
+            $lines[] = "Categoría: {$categoryName}";
+        }
+
+        if (!empty($product->attributes)) {
+            $specs = collect($product->attributes)
+                ->filter(fn ($v) => \is_scalar($v) && $v !== '' && $v !== null)
+                ->map(fn ($v, $k) => "{$k}: {$v}")
+                ->implode(' · ');
+            if ($specs) {
+                $lines[] = "Especificaciones: {$specs}";
+            }
+        }
+
+        if ($existing = $translation?->description) {
+            $lines[] = "Mejora esta descripción existente: {$existing}";
+        } else {
+            foreach (array_diff(['es', 'en', 'fr'], [$locale]) as $refLocale) {
+                if ($ref = $product->translations->firstWhere('locale', $refLocale)?->description) {
+                    $lines[] = "Referencia en otro idioma: {$ref}";
+                    break;
+                }
+            }
+        }
 
         $response = Http::withoutVerifying()
             ->timeout(30)
             ->post("{$this->erpBaseUrl}/gpt/gptRequest", [
-                'prompt' => implode("\n", $promptLines),
-                'type' => 'Basic',
+                'prompt' => implode("\n", $lines),
+                'type'   => 'Basic',
                 'producto_id' => null,
             ]);
 
@@ -70,23 +100,16 @@ final class DescriptionGeneratorService
 
         $descriptionContext = $generatedDescription ?? $translation?->description;
 
-        $promptLines = [
-            "Actúa como un experto en copywriting y posicionamiento en buscadores (SEM/SEO).",
-            "Mejora el título SEO de este producto en idioma '{$locale}'.",
-            "Título actual: {$productName}",
-            $descriptionContext
-                ? "Descripción del producto (úsala como contexto): {$descriptionContext}"
-                : '',
-            "REGLAS ESTRICTAS:",
-            "1. Conserva íntegramente todos los nombres propios (títulos de juegos, franquicias, marcas, nombres de artistas) exactamente como están escritos, sin traducirlos ni parafrasearlos.",
-            "2. Puedes eliminar códigos de modelo alfanuméricos (ej: A145-0553, referencias internas), especificaciones técnicas redundantes o información irrelevante para el comprador.",
-            "3. Puedes reordenar las palabras para mejorar el SEO, pero no cambies el significado ni la identidad del producto.",
-            "4. El título no debe exceder los 60 caracteres.",
-            "5. No añadas coletillas, eslóganes ni frases de marketing después de un guion o barra vertical (ejemplos prohibidos: '- Envío Gratis', '- Calidad Garantizada', '| Oferta').",
-            "Devuelve únicamente el título final, sin comillas, sin markdown, sin HTML y sin texto adicional.",
+        $lines = [
+            "Optimiza el título SEO en '{$locale}': conserva nombres propios exactos · elimina códigos alfanuméricos internos · reordena para SEO · máx. 60 caracteres · sin eslóganes tras guion o barra. Solo el título, sin comillas ni formato.",
+            "Título: {$productName}",
         ];
 
-        $prompt = implode("\n", array_filter($promptLines));
+        if ($descriptionContext) {
+            $lines[] = "Contexto: {$descriptionContext}";
+        }
+
+        $prompt = implode("\n", $lines);
 
         $response = Http::withoutVerifying()
             ->timeout(30)
