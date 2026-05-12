@@ -374,11 +374,27 @@ class OfferProcessor
             }
         }
 
-        // Actualiza precios en un único batch
+        // Actualiza precios de producto
         foreach ($updates as $productId => $cost) {
             DB::table('products')
                 ->where('id', $productId)
                 ->update(['price' => $this->salePriceCalculator->calculate($cost)]);
+        }
+
+        // Actualiza calculated_price de las variantes con oferta ganadora
+        $variantRows = DB::table('variants')
+            ->join('supplier_offers', function ($join): void {
+                $join->on('supplier_offers.variant_id', '=', 'variants.id')
+                    ->where('supplier_offers.is_winner', true);
+            })
+            ->whereIn('variants.product_id', array_keys($updates))
+            ->select('variants.id as variant_id', 'supplier_offers.cost')
+            ->get();
+
+        foreach ($variantRows as $row) {
+            DB::table('variants')
+                ->where('id', $row->variant_id)
+                ->update(['calculated_price' => $this->salePriceCalculator->calculate((float) $row->cost)]);
         }
     }
 

@@ -114,6 +114,7 @@ class ProductResource extends JsonResource
                         'weightKg'        => $v->weight_grams ? round($v->weight_grams / 1000, 3) : null,
                         'stock'           => $variantStock,
                         'stockLevel'      => self::getStockLevel((int) $variantStock),
+                        'calculatedPrice' => $v->calculated_price !== null ? (float) $v->calculated_price : null,
                         'supplierPricing' => $v->supplierOffers->map(fn ($so) => [
                             'supplier'     => $so->supplier->name,
                             'cost'         => (float) $so->cost,
