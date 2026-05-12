@@ -101,12 +101,15 @@ final class DescriptionGeneratorService
         $descriptionContext = $generatedDescription ?? $translation?->description;
 
         $lines = [
-            "Optimiza el título SEO en '{$locale}': conserva nombres propios exactos · elimina códigos alfanuméricos internos · reordena para SEO · máx. 60 caracteres · sin eslóganes tras guion o barra. Solo el título, sin comillas ni formato.",
-            "Título: {$productName}",
+            "Responde ÚNICAMENTE con el título optimizado, sin explicaciones ni formato adicional.",
+            "Tarea: optimiza este título de producto para SEO en '{$locale}'. Reglas: conserva nombres propios y modelo exactos · elimina códigos alfanuméricos internos · reordena palabras clave al inicio · máximo 80 caracteres · sin eslóganes tras guion o barra · sin comillas.",
+            "Título actual: {$productName}",
         ];
 
         if ($descriptionContext) {
-            $lines[] = "Contexto: {$descriptionContext}";
+            // Strip tags so the context doesn't overwhelm the instruction
+            $plainContext = mb_substr(strip_tags($descriptionContext), 0, 300);
+            $lines[] = "Contexto del producto (solo para referencia): {$plainContext}";
         }
 
         $prompt = implode("\n", $lines);
@@ -139,7 +142,20 @@ final class DescriptionGeneratorService
 
     private function sanitizeTitle(string $raw): string
     {
-        return self::cleanTitle($raw);
+        // Extract only the first non-empty line — guards against the model returning a full description
+        $firstLine = '';
+        foreach (explode("\n", $raw) as $line) {
+            $line = trim($line);
+            if ($line !== '') {
+                $firstLine = $line;
+                break;
+            }
+        }
+
+        $title = self::cleanTitle($firstLine ?: $raw);
+
+        // Hard-cap at 490 chars to stay safely under the varchar(500) DB limit
+        return mb_substr($title, 0, 490);
     }
 
     private function callErpAndPoll(string $chatId, array $payload): string
