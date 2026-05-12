@@ -85,6 +85,40 @@ class RecalculateAutoPricesCommand extends Command
         $verb = $dryRun ? 'se actualizarían' : 'actualizados';
         $this->info(sprintf('✓ %d producto(s) %s.', $changed, $verb));
 
+        // Recalcular precio de venta de las ofertas ganadoras de variante
+        $variantOffers = DB::table('supplier_offers')
+            ->join('variants', 'variants.id', '=', 'supplier_offers.variant_id')
+            ->where('supplier_offers.is_winner', true)
+            ->whereIn('variants.product_id', array_keys($updates))
+            ->select('supplier_offers.id', 'supplier_offers.cost')
+            ->get();
+
+        if ($variantOffers->isNotEmpty()) {
+            $this->info(sprintf('Recalculando precios para %d variante(s)...', $variantOffers->count()));
+
+            $variantBar = $this->output->createProgressBar($variantOffers->count());
+            $variantBar->start();
+
+            $variantChanged = 0;
+            foreach ($variantOffers as $offer) {
+                $newPrice = $calculator->calculate((float) $offer->cost);
+
+                if (! $dryRun) {
+                    DB::table('supplier_offers')
+                        ->where('id', $offer->id)
+                        ->update(['price' => $newPrice]);
+                }
+
+                $variantChanged++;
+                $variantBar->advance();
+            }
+
+            $variantBar->finish();
+            $this->newLine();
+
+            $this->info(sprintf('✓ %d variante(s) %s.', $variantChanged, $verb));
+        }
+
         return self::SUCCESS;
     }
 }
