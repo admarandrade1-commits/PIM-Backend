@@ -209,6 +209,29 @@ class ProductController extends Controller
         return $parsed;
     }
 
+    #[Get('/by-variant/{variantId}')]
+    #[OA\Get(
+        path: '/products/by-variant/{variantId}',
+        operationId: 'showProductByVariant',
+        summary: 'Get a product by one of its variant IDs',
+        tags: ['Products'],
+        parameters: [new OA\Parameter(name: 'variantId', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        responses: [
+            new OA\Response(response: 200, description: 'Product detail', content: new OA\JsonContent(ref: '#/components/schemas/Product')),
+            new OA\Response(response: 404, description: 'Variant not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+        ]
+    )]
+    public function showByVariant(string $variantId): ProductResource
+    {
+        $variant = $this->variants->findById((int) $variantId);
+
+        if ($variant === null) {
+            abort(404, 'Variant not found');
+        }
+
+        return new ProductResource($this->productService->findOrFail($variant->product_id));
+    }
+
     #[Get('/{id}')]
     #[OA\Get(
         path: '/products/{id}',
