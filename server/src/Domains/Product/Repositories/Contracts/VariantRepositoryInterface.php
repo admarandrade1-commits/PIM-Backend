@@ -10,6 +10,8 @@ interface VariantRepositoryInterface
 {
     public function findById(int $id): ?Variant;
 
+    public function findByIdWithOffers(int $id): ?Variant;
+
     public function findByBarcode(string $barcode): ?Variant;
 
     public function findBySku(string $sku): ?Variant;

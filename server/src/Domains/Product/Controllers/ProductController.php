@@ -213,23 +213,52 @@ class ProductController extends Controller
     #[OA\Get(
         path: '/products/by-variant/{variantId}',
         operationId: 'showProductByVariant',
-        summary: 'Get a product by one of its variant IDs',
+        summary: 'Get variant data by variant ID, optionally filtered by update date',
         tags: ['Products'],
-        parameters: [new OA\Parameter(name: 'variantId', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        parameters: [
+            new OA\Parameter(name: 'variantId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'since', in: 'query', required: false, description: 'ISO 8601 datetime — returns 204 if nothing changed after this date', schema: new OA\Schema(type: 'string', format: 'date-time', example: '2025-01-01T00:00:00Z')),
+        ],
         responses: [
-            new OA\Response(response: 200, description: 'Product detail', content: new OA\JsonContent(ref: '#/components/schemas/Product')),
+            new OA\Response(response: 200, description: 'Variant data'),
+            new OA\Response(response: 204, description: 'No changes since the given date'),
             new OA\Response(response: 404, description: 'Variant not found', content: new OA\JsonContent(ref: '#/components/schemas/ErrorResponse')),
+            new OA\Response(response: 422, description: 'Invalid since parameter'),
         ]
     )]
-    public function showByVariant(string $variantId): ProductResource
+    public function showByVariant(Request $request, string $variantId): JsonResponse
     {
-        $variant = $this->variants->findById((int) $variantId);
+        $variant = $this->variants->findByIdWithOffers((int) $variantId);
 
         if ($variant === null) {
             abort(404, 'Variant not found');
         }
 
-        return new ProductResource($this->productService->findOrFail($variant->product_id));
+        $winnerOffer = $variant->supplierOffers->firstWhere('is_winner', true);
+
+        if ($request->has('since')) {
+            $validated = $request->validate(['since' => ['required', 'date']]);
+            $since = Carbon::parse($validated['since']);
+
+            $variantChanged = Carbon::parse($variant->updated_at)->gt($since);
+            $offerChanged = $winnerOffer !== null && Carbon::parse($winnerOffer->updated_at)->gt($since);
+
+            if (!$variantChanged && !$offerChanged) {
+                return response()->noContent();
+            }
+        }
+
+        return response()->json([
+            'id' => $variant->id,
+            'productId' => $variant->product_id,
+            'sku' => $variant->sku,
+            'barcode' => $variant->barcode,
+            'options' => $variant->options,
+            'status' => $variant->status,
+            'stock' => $winnerOffer !== null ? (int) $winnerOffer->stock : 0,
+            'price' => $winnerOffer?->price !== null ? (float) $winnerOffer->price : null,
+            'updatedAt' => $variant->updated_at,
+        ]);
     }
 
     #[Get('/{id}')]

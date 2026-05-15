@@ -14,6 +14,11 @@ final class EloquentVariantRepository implements VariantRepositoryInterface
         return Variant::find($id);
     }
 
+    public function findByIdWithOffers(int $id): ?Variant
+    {
+        return Variant::with('supplierOffers')->find($id);
+    }
+
     public function findByBarcode(string $barcode): ?Variant
     {
         return Variant::where('barcode', $barcode)->first();
