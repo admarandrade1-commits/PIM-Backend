@@ -21,6 +21,7 @@ use Domains\Shared\Requests\Product\ConfirmGroupingRequest;
 use Domains\Shared\Requests\Product\UpdateProductRequest;
 use Domains\Shared\Requests\Product\UpdateVariantRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Response;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
@@ -226,7 +227,7 @@ class ProductController extends Controller
             new OA\Response(response: 422, description: 'Invalid since parameter'),
         ]
     )]
-    public function showByVariant(Request $request, string $variantId): JsonResponse
+    public function showByVariant(Request $request, string $variantId): JsonResponse|Response
     {
         $variant = $this->variants->findByIdWithOffers((int) $variantId);
 
