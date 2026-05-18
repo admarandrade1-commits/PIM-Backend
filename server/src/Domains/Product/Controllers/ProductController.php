@@ -257,7 +257,7 @@ class ProductController extends Controller
             'options' => $variant->options,
             'status' => $variant->status,
             'stock' => $winnerOffer !== null ? (int) $winnerOffer->stock : 0,
-            'price' => $winnerOffer?->price !== null ? (float) $winnerOffer->price : null,
+            'price' => $variant->calculated_price !== null ? (float) $variant->calculated_price : null,
             'updatedAt' => $variant->updated_at,
         ]);
     }
