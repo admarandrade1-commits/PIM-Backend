@@ -78,7 +78,7 @@ final class DescriptionGeneratorService
                 'producto_id' => null,
             ]);
 
-        $result = trim((string) ($response->json('result') ?? ''));
+        $result = self::stripMarkdownFence(trim((string) ($response->json('result') ?? '')));
 
         if ($result === '') {
             throw new RuntimeException("ERP /gpt/gptRequest returned an empty result for product {$product->id}.");
@@ -140,8 +140,15 @@ final class DescriptionGeneratorService
         return trim($title);
     }
 
+    private static function stripMarkdownFence(string $text): string
+    {
+        return (string) preg_replace('/^```[a-z]*\r?\n(.*?)\r?\n?```$/s', '$1', $text);
+    }
+
     private function sanitizeTitle(string $raw): string
     {
+        $raw = self::stripMarkdownFence(trim($raw));
+
         // Extract only the first non-empty line — guards against the model returning a full description
         $firstLine = '';
         foreach (explode("\n", $raw) as $line) {

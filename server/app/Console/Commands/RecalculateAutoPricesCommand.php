@@ -85,14 +85,17 @@ class RecalculateAutoPricesCommand extends Command
         $verb = $dryRun ? 'se actualizarían' : 'actualizados';
         $this->info(sprintf('✓ %d producto(s) %s.', $changed, $verb));
 
-        // Recalcular calculated_price de las variantes con oferta ganadora
+        // Recalcular calculated_price de todas las variantes con ofertas.
+        // Prioridad: coste ganador; fallback al mínimo coste disponible para variantes sin ganador.
         $variantRows = DB::table('variants')
-            ->join('supplier_offers', function ($join): void {
-                $join->on('supplier_offers.variant_id', '=', 'variants.id')
-                    ->where('supplier_offers.is_winner', true);
-            })
+            ->join('supplier_offers', 'supplier_offers.variant_id', '=', 'variants.id')
             ->whereIn('variants.product_id', array_keys($updates))
-            ->select('variants.id as variant_id', 'supplier_offers.cost')
+            ->select(
+                'variants.id as variant_id',
+                DB::raw('MIN(CASE WHEN supplier_offers.is_winner THEN supplier_offers.cost END) as winner_cost'),
+                DB::raw('MIN(supplier_offers.cost) as cheapest_cost')
+            )
+            ->groupBy('variants.id')
             ->get();
 
         if ($variantRows->isNotEmpty()) {
@@ -103,7 +106,13 @@ class RecalculateAutoPricesCommand extends Command
 
             $variantChanged = 0;
             foreach ($variantRows as $row) {
-                $newPrice = $calculator->calculate((float) $row->cost);
+                $cost = $row->winner_cost ?? $row->cheapest_cost;
+                if ($cost === null) {
+                    $variantBar->advance();
+                    continue;
+                }
+
+                $newPrice = $calculator->calculate((float) $cost);
 
                 if (! $dryRun) {
                     DB::table('variants')

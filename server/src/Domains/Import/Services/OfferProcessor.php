@@ -381,20 +381,27 @@ class OfferProcessor
                 ->update(['price' => $this->salePriceCalculator->calculate($cost)]);
         }
 
-        // Actualiza calculated_price de las variantes con oferta ganadora
+        // Actualiza calculated_price de todas las variantes con ofertas.
+        // Prioridad: coste ganador (is_winner=true); fallback al mínimo coste disponible
+        // para variantes sin ganador (todo stock=0).
         $variantRows = DB::table('variants')
-            ->join('supplier_offers', function ($join): void {
-                $join->on('supplier_offers.variant_id', '=', 'variants.id')
-                    ->where('supplier_offers.is_winner', true);
-            })
+            ->join('supplier_offers', 'supplier_offers.variant_id', '=', 'variants.id')
             ->whereIn('variants.product_id', array_keys($updates))
-            ->select('variants.id as variant_id', 'supplier_offers.cost')
+            ->select(
+                'variants.id as variant_id',
+                DB::raw('MIN(CASE WHEN supplier_offers.is_winner THEN supplier_offers.cost END) as winner_cost'),
+                DB::raw('MIN(supplier_offers.cost) as cheapest_cost')
+            )
+            ->groupBy('variants.id')
             ->get();
 
         foreach ($variantRows as $row) {
-            DB::table('variants')
-                ->where('id', $row->variant_id)
-                ->update(['calculated_price' => $this->salePriceCalculator->calculate((float) $row->cost)]);
+            $cost = $row->winner_cost ?? $row->cheapest_cost;
+            if ($cost !== null) {
+                DB::table('variants')
+                    ->where('id', $row->variant_id)
+                    ->update(['calculated_price' => $this->salePriceCalculator->calculate((float) $cost)]);
+            }
         }
     }
 
