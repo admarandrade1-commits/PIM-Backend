@@ -54,6 +54,7 @@ final class ImportService
         $sourceColumns = array_values($mappingMap);
         ['headers' => $headers, 'handle' => $handle] = $this->csvParser->parse($filePath, $sourceColumns);
 
+        $importStartedAt = now();
         $imported = 0;
         $updated = 0;
         $skipped = 0;
@@ -89,6 +90,8 @@ final class ImportService
         }
 
         fclose($handle);
+
+        $this->supplierOffers->zeroStockForMissingOffers($supplierId, $importStartedAt);
 
         return new ImportResultDTO($imported, $updated, $skipped, $errors);
     }

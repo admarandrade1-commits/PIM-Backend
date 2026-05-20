@@ -69,6 +69,51 @@ class ImportTest extends TestCase
         $this->assertDatabaseHas('brands', ['name' => 'MarcaA']);
     }
 
+    public function test_import_zeros_stock_for_products_absent_from_csv(): void
+    {
+        $supplier = Supplier::factory()->create();
+
+        // First import: two products
+        $csvFirst = "sku,name,costPrice,stock,brand\nSKU001,Producto 1,10.00,5,MarcaA\nSKU002,Producto 2,20.00,3,MarcaA";
+        $fileFirst = UploadedFile::fake()->createWithContent('first.csv', $csvFirst);
+        $uploadFirst = $this->postJson('/api/import/upload-csv', ['file' => $fileFirst]);
+        $this->postJson('/api/import/products', [
+            'filename'    => $uploadFirst->json('filename'),
+            'supplier_id' => $supplier->id,
+            'locale'      => 'es',
+            'mappings'    => [
+                ['sourceField' => 'sku',       'targetField' => 'sku'],
+                ['sourceField' => 'name',      'targetField' => 'name'],
+                ['sourceField' => 'costPrice', 'targetField' => 'costPrice'],
+                ['sourceField' => 'stock',     'targetField' => 'stock'],
+                ['sourceField' => 'brand',     'targetField' => 'brand'],
+            ],
+        ]);
+
+        $this->assertDatabaseHas('supplier_offers', ['stock' => 5]);
+        $this->assertDatabaseHas('supplier_offers', ['stock' => 3]);
+
+        // Second import: only SKU001 — SKU002 disappeared from the CSV
+        $csvSecond = "sku,name,costPrice,stock,brand\nSKU001,Producto 1,10.00,5,MarcaA";
+        $fileSecond = UploadedFile::fake()->createWithContent('second.csv', $csvSecond);
+        $uploadSecond = $this->postJson('/api/import/upload-csv', ['file' => $fileSecond]);
+        $this->postJson('/api/import/products', [
+            'filename'    => $uploadSecond->json('filename'),
+            'supplier_id' => $supplier->id,
+            'locale'      => 'es',
+            'mappings'    => [
+                ['sourceField' => 'sku',       'targetField' => 'sku'],
+                ['sourceField' => 'name',      'targetField' => 'name'],
+                ['sourceField' => 'costPrice', 'targetField' => 'costPrice'],
+                ['sourceField' => 'stock',     'targetField' => 'stock'],
+                ['sourceField' => 'brand',     'targetField' => 'brand'],
+            ],
+        ]);
+
+        $this->assertDatabaseHas('supplier_offers', ['stock' => 5]);
+        $this->assertDatabaseHas('supplier_offers', ['stock' => 0]);
+    }
+
     public function test_import_returns_404_for_nonexistent_file(): void
     {
         $supplier = Supplier::factory()->create();

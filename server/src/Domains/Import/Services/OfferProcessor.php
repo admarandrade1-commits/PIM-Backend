@@ -56,6 +56,7 @@ class OfferProcessor
 
         $variantMap = $this->variants->mapBarcodeToId($barcodes);
 
+        $importStartedAt = now();
         $processed = 0;
         $skipped = 0;
         $created = 0;
@@ -113,6 +114,11 @@ class OfferProcessor
         }
 
         if ($processed > 0) {
+            $zeroed = $this->supplierOffers->zeroStockForMissingOffers($supplier->id, $importStartedAt);
+            if ($zeroed > 0) {
+                Log::channel('import')->info("[{$supplierCode}] Stock a 0 para {$zeroed} ofertas no presentes en la importación");
+            }
+
             $affectedProductIds = $this->supplierOffers->recalculateWinners($supplier->id);
 
             if (! empty($affectedProductIds)) {
