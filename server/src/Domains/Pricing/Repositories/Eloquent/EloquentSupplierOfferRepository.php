@@ -119,4 +119,15 @@ final class EloquentSupplierOfferRepository implements SupplierOfferRepositoryIn
 
         return $affectedProductIds;
     }
+
+    public function zeroStockForMissingOffers(int $supplierId, \DateTimeInterface $importStartedAt): int
+    {
+        return SupplierOffer::where('supplier_id', $supplierId)
+            ->where(function ($query) use ($importStartedAt): void {
+                $query->whereNull('fetched_at')
+                    ->orWhere('fetched_at', '<', $importStartedAt);
+            })
+            ->where('stock', '>', 0)
+            ->update(['stock' => 0, 'is_winner' => false]);
+    }
 }
