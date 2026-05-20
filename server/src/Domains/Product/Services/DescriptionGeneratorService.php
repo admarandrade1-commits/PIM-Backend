@@ -14,6 +14,12 @@ final class DescriptionGeneratorService
 
     private const POLL_INTERVAL_SECONDS = 1;
 
+    private const LOCALE_NAMES = [
+        'es' => 'español',
+        'en' => 'inglés',
+        'fr' => 'francés',
+    ];
+
     private string $erpBaseUrl;
 
     public function __construct()
@@ -31,8 +37,10 @@ final class DescriptionGeneratorService
         $translation = $product->translations->firstWhere('locale', $locale);
         $title       = $translation?->name ?: $product->sku;
 
+        $langName = self::LOCALE_NAMES[$locale] ?? $locale;
+
         $lines = [
-            "Redacta en {$locale} la descripción HTML de este producto (~450 palabras). Usa <h2>, <h3>, <ul>/<ol>. Prohibido: mencionar SEO, testimonios inventados, conclusión final.",
+            "Redacta en {$langName} la descripción HTML de este producto (~450 palabras). Usa <h2>, <h3>, <ul>/<ol>. Prohibido: mencionar SEO, testimonios inventados, conclusión final.",
             "Nombre: {$title}",
         ];
 
@@ -100,9 +108,11 @@ final class DescriptionGeneratorService
 
         $descriptionContext = $generatedDescription ?? $translation?->description;
 
+        $langName = self::LOCALE_NAMES[$locale] ?? $locale;
+
         $lines = [
             "Responde ÚNICAMENTE con el título optimizado, sin explicaciones ni formato adicional.",
-            "Tarea: optimiza este título de producto para SEO en '{$locale}'. Reglas: conserva nombres propios y modelo exactos · elimina códigos alfanuméricos internos · reordena palabras clave al inicio · máximo 80 caracteres · sin eslóganes tras guion o barra · sin comillas.",
+            "Tarea: optimiza este título de producto para SEO en {$langName}. Reglas: conserva nombres propios y modelo exactos · elimina códigos alfanuméricos internos · reordena palabras clave al inicio · máximo 80 caracteres · sin eslóganes tras guion o barra · sin comillas.",
             "Título actual: {$productName}",
         ];
 
@@ -150,10 +160,11 @@ final class DescriptionGeneratorService
         $raw = self::stripMarkdownFence(trim($raw));
 
         // Extract only the first non-empty line — guards against the model returning a full description
+        // Also skip markdown fence lines (```html, ```, etc.) in case stripMarkdownFence missed an unclosed fence
         $firstLine = '';
         foreach (explode("\n", $raw) as $line) {
             $line = trim($line);
-            if ($line !== '') {
+            if ($line !== '' && !str_starts_with($line, '```')) {
                 $firstLine = $line;
                 break;
             }

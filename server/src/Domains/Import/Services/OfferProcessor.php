@@ -181,6 +181,8 @@ class OfferProcessor
             );
 
             $this->enrichProduct($product, $offer);
+        } elseif ($offer->name !== null) {
+            $this->restoreNameIfEmpty($product->id, $offer->name);
         }
 
         $variant = $this->variants->findByBarcode($offer->barcode);
@@ -241,6 +243,8 @@ class OfferProcessor
             );
 
             $this->enrichProduct($product, $offer);
+        } elseif ($offer->name !== null) {
+            $this->restoreNameIfEmpty($product->id, $offer->name);
         }
 
         $variant = $this->variants->findByBarcode($offer->barcode);
@@ -403,6 +407,15 @@ class OfferProcessor
                     ->update(['calculated_price' => $this->salePriceCalculator->calculate((float) $cost)]);
             }
         }
+    }
+
+    private function restoreNameIfEmpty(int $productId, string $name): void
+    {
+        DB::table('product_translations')
+            ->where('product_id', $productId)
+            ->where('locale', 'es')
+            ->where('name', '')
+            ->update(['name' => $name]);
     }
 
     private function uniqueSlug(string $name): string

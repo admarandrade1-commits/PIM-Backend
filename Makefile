@@ -89,3 +89,9 @@ sanitize-titles-test: ## Ver qué cambiaría sin tocar la BD
 
 sanitize-titles: ## Limpiar todo
 	docker compose exec api php artisan titles:sanitize
+
+fix-broken: ## Arreglar productos que optimizaron mal el titulo como ```html
+	docker compose exec api php artisan titles:fix-broken
+
+fix-broken-count: # Ver qué productos están afectados sin tocar nada
+	docker compose exec api php artisan titles:fix-broken --dry-run
