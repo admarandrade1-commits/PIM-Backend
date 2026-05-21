@@ -95,3 +95,9 @@ fix-broken: ## Arreglar productos que optimizaron mal el titulo como ```html
 
 fix-broken-count: # Ver qué productos están afectados sin tocar nada
 	docker compose exec api php artisan titles:fix-broken --dry-run
+
+empty-titles: ## Listar productos con nombre vacío
+	docker compose exec api php artisan titles:list-empty
+
+empty-titles-fix: ## Rellenar nombres vacíos con supplier_sku como fallback temporal
+	docker compose exec api php artisan titles:list-empty --fix
