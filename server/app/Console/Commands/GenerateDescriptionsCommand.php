@@ -41,14 +41,29 @@ class GenerateDescriptionsCommand extends Command
 
         $query = DB::table('products')
             ->join('variants', 'variants.product_id', '=', 'products.id')
-            ->join('supplier_offers', function ($join): void {
-                $join->on('supplier_offers.variant_id', '=', 'variants.id')
-                    ->where('supplier_offers.is_winner', true)
-                    ->where('supplier_offers.stock', '>', 0);
-            })
             ->join('product_media', 'product_media.product_id', '=', 'products.id')
             ->select('products.id')
             ->distinct();
+
+        if ($supplierId !== null) {
+            // Filtrar por proveedor: cualquier oferta suya para la variante,
+            // independientemente de si es ganadora. Stock se revisa globalmente.
+            $query->join('supplier_offers', function ($join) use ($supplierId): void {
+                $join->on('supplier_offers.variant_id', '=', 'variants.id')
+                    ->where('supplier_offers.supplier_id', $supplierId);
+            });
+            $query->whereExists(function ($sub): void {
+                $sub->from('supplier_offers as so_stock')
+                    ->whereColumn('so_stock.variant_id', 'variants.id')
+                    ->where('so_stock.stock', '>', 0);
+            });
+        } else {
+            $query->join('supplier_offers', function ($join): void {
+                $join->on('supplier_offers.variant_id', '=', 'variants.id')
+                    ->where('supplier_offers.is_winner', true)
+                    ->where('supplier_offers.stock', '>', 0);
+            });
+        }
 
         if (! $force) {
             // Excluir productos que ya tienen descripción en el locale dado
@@ -59,10 +74,6 @@ class GenerateDescriptionsCommand extends Command
                     ->whereNotNull('product_translations.description')
                     ->where('product_translations.description', '!=', '');
             });
-        }
-
-        if ($supplierId !== null) {
-            $query->where('supplier_offers.supplier_id', $supplierId);
         }
 
         $query->orderBy('products.id', $newestFirst ? 'desc' : 'asc');
