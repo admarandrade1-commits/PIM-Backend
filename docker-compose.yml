@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: pim
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
       - ./server/db/seed.sql:/seed.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U pim -d pimcommerce"]

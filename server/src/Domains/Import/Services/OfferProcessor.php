@@ -43,7 +43,6 @@ class OfferProcessor
 
         if ($supplier === null) {
             Log::channel('import')->error("[{$supplierCode}] Proveedor no encontrado en BD — abortando");
-
             return ['processed' => 0, 'skipped' => count($offers), 'created' => 0];
         }
 
@@ -74,7 +73,6 @@ class OfferProcessor
                 foreach ($batch as $offer) {
                     if ($offer->barcode === null) {
                         $skipped++;
-
                         continue;
                     }
 
@@ -90,12 +88,12 @@ class OfferProcessor
 
                     $upsertData = [
                         'supplier_sku' => $offer->supplierSku,
-                        'cost' => $offer->cost,
-                        'currency' => $offer->currency,
-                        'stock' => $offer->stock,
-                        'delivery_days' => $offer->deliveryDays,
-                        'url' => $offer->url,
-                        'fetched_at' => now(),
+                        'cost'         => $offer->cost,
+                        'currency'     => $offer->currency,
+                        'stock'        => $offer->stock,
+                        'delivery_days'=> $offer->deliveryDays,
+                        'url'          => $offer->url,
+                        'fetched_at'   => now(),
                     ];
 
                     if ($offer->price !== null) {
@@ -123,7 +121,6 @@ class OfferProcessor
 
             if (! empty($affectedProductIds)) {
                 $this->recalculateAutoPrices($affectedProductIds);
-
                 $this->products->reindexForSearch(
                     $affectedProductIds,
                     ['translations', 'brand', 'variants.supplierOffers.supplier', 'categories.translations']
@@ -144,8 +141,8 @@ class OfferProcessor
 
         return [
             'processed' => $processed,
-            'skipped' => $skipped,
-            'created' => $created,
+            'skipped'   => $skipped,
+            'created'   => $created,
         ];
     }
 
@@ -155,7 +152,6 @@ class OfferProcessor
         if ($offer->groupKey !== null) {
             return $this->createGroupedProductFromOffer($offer);
         }
-
         return $this->createStandaloneProductFromOffer($offer);
     }
 
@@ -167,12 +163,12 @@ class OfferProcessor
 
         if ($product === null) {
             $product = $this->products->create([
-                'sku' => null,
-                'group_key' => $offer->groupKey,
-                'brand_id' => null,
-                'attributes' => [],
+                'sku'          => null,
+                'group_key'    => $offer->groupKey,
+                'brand_id'     => null,
+                'attributes'   => [],
                 'pricing_mode' => 'auto',
-                'status' => 'draft',
+                'status'       => 'draft',
             ]);
             $isNew = true;
         }
@@ -180,12 +176,8 @@ class OfferProcessor
         if ($isNew) {
             $name = $offer->name ?? $offer->groupKey;
             $this->translations->upsertProductTranslation(
-                $product->id,
-                'es',
-                $name,
-                $this->uniqueSlug($name)
+                $product->id, 'es', $name, $this->uniqueSlug($name)
             );
-
             $this->enrichProduct($product, $offer);
         } elseif ($offer->name !== null) {
             $this->restoreNameIfEmpty($product->id, $offer->name);
@@ -203,20 +195,23 @@ class OfferProcessor
                 : null;
 
             $variant = $this->variants->create([
-                'product_id' => $product->id,
-                'sku' => $variantSku,
-                'barcode' => $offer->barcode,
-                'options' => $options,
+                'product_id'   => $product->id,
+                'sku'          => $variantSku,
+                'barcode'      => $offer->barcode,
+                'options'      => $options,
                 'weight_grams' => $offer->weightKg !== null ? (int) round($offer->weightKg * 1000) : null,
-                'sort_order' => 0,
-                'status' => 'active',
+                'sort_order'   => 0,
+                'status'       => 'active',
             ]);
+
+            // Associar imagens específicas da variante
+            $this->attachVariantImages($product->id, $variant->id, $offer);
         }
 
         return [
             'product_id' => $product->id,
             'variant_id' => $variant->id,
-            'is_new' => $isNew,
+            'is_new'     => $isNew,
         ];
     }
 
@@ -224,17 +219,16 @@ class OfferProcessor
     private function createStandaloneProductFromOffer(NormalizedOffer $offer): array
     {
         $sku = "EAN-{$offer->barcode}";
-
         $product = $this->products->findBySku($sku);
         $isNew = false;
 
         if ($product === null) {
             $product = $this->products->create([
-                'sku' => $sku,
-                'brand_id' => null,
-                'attributes' => [],
+                'sku'          => $sku,
+                'brand_id'     => null,
+                'attributes'   => [],
                 'pricing_mode' => 'auto',
-                'status' => 'draft',
+                'status'       => 'draft',
             ]);
             $isNew = true;
         }
@@ -242,12 +236,8 @@ class OfferProcessor
         if ($isNew) {
             $name = $offer->name ?? $sku;
             $this->translations->upsertProductTranslation(
-                $product->id,
-                'es',
-                $name,
-                $this->uniqueSlug($name)
+                $product->id, 'es', $name, $this->uniqueSlug($name)
             );
-
             $this->enrichProduct($product, $offer);
         } elseif ($offer->name !== null) {
             $this->restoreNameIfEmpty($product->id, $offer->name);
@@ -257,21 +247,69 @@ class OfferProcessor
 
         if ($variant === null) {
             $variant = $this->variants->create([
-                'product_id' => $product->id,
-                'sku' => $sku,
-                'barcode' => $offer->barcode,
-                'options' => null,
+                'product_id'   => $product->id,
+                'sku'          => $sku,
+                'barcode'      => $offer->barcode,
+                'options'      => null,
                 'weight_grams' => $offer->weightKg !== null ? (int) round($offer->weightKg * 1000) : null,
-                'sort_order' => 0,
-                'status' => 'active',
+                'sort_order'   => 0,
+                'status'       => 'active',
             ]);
+
+            // Associar imagens específicas da variante
+            $this->attachVariantImages($product->id, $variant->id, $offer);
         }
 
         return [
             'product_id' => $product->id,
             'variant_id' => $variant->id,
-            'is_new' => $isNew,
+            'is_new'     => $isNew,
         ];
+    }
+
+    /**
+     * Associa todas as imagens de uma oferta ao produto, ligando cada uma à variante correspondente.
+     * A primeira imagem é a capa (is_cover = true).
+     */
+    private function attachVariantImages(int $productId, int $variantId, NormalizedOffer $offer): void
+    {
+        // Recolhe todas as URLs de imagem: imageUrls tem prioridade, imageUrl é fallback
+        $urls = $offer->imageUrls;
+        if (empty($urls) && $offer->imageUrl !== null) {
+            $urls = [$offer->imageUrl];
+        }
+
+        if (empty($urls)) {
+            return;
+        }
+
+        $sortOrder = $this->media->maxSortOrder($productId) + 1;
+        $isFirstImage = ! DB::table('product_media')->where('product_id', $productId)->exists();
+
+        foreach ($urls as $index => $url) {
+            if (empty($url)) {
+                continue;
+            }
+
+            $mediaModel = $this->media->findByUrl($url)
+                ?? $this->media->create([
+                    'url'       => $url,
+                    'type'      => 'image',
+                    'file_name' => basename(parse_url($url, PHP_URL_PATH) ?? $url),
+                    'mime_type' => 'image/jpeg',
+                    'file_size' => 0,
+                ]);
+
+            $isCover = $isFirstImage && $index === 0;
+
+            $this->media->attachToProduct(
+                $productId,
+                $mediaModel->id,
+                $isCover,
+                $sortOrder + $index,
+                $variantId
+            );
+        }
     }
 
     private function enrichProduct(Product $product, NormalizedOffer $offer): void
@@ -291,26 +329,12 @@ class OfferProcessor
                 ['code' => $catCode],
                 ['path' => $catCode, 'depth' => 0, 'sort_order' => 0, 'is_active' => true]
             );
-
             $this->translations->upsertCategoryTranslation($category->id, 'es', $offer->category, $catCode);
 
             if (! $this->categories->isProductAttached($category->id, $product->id)) {
                 $isPrimary = ! $this->categories->hasProductPrimaryCategory($product->id);
                 $this->categories->attachProduct($category->id, $product->id, $isPrimary);
             }
-        }
-
-        if ($offer->imageUrl !== null) {
-            $mediaModel = $this->media->findByUrl($offer->imageUrl)
-                ?? $this->media->create([
-                    'url' => $offer->imageUrl,
-                    'type' => 'image',
-                    'file_name' => basename($offer->imageUrl),
-                    'mime_type' => 'image/jpeg',
-                    'file_size' => 0,
-                ]);
-
-            $this->media->attachToProduct($product->id, $mediaModel->id, true, 0);
         }
 
         $attrUpdates = [];
@@ -328,19 +352,6 @@ class OfferProcessor
         }
     }
 
-    /**
-     * Recalcula el precio de venta automático para los productos en modo 'auto'.
-     * Usa una sola query para obtener el coste ganador de cada producto afectado.
-     *
-     * @param int[] $productIds
-     */
-    /**
-     * Recalcula el precio de venta automático para los productos en modo 'auto'.
-     * Primera pasada: usa el coste de la oferta ganadora (is_winner=true).
-     * Segunda pasada: para los que no tienen ganador (sin stock), usa la oferta más barata.
-     *
-     * @param int[] $productIds
-     */
     private function recalculateAutoPrices(array $productIds): void
     {
         if (empty($productIds)) {
@@ -349,7 +360,6 @@ class OfferProcessor
 
         $updates = [];
 
-        // 1. Productos con oferta ganadora
         $withWinner = DB::table('products')
             ->join('variants', 'variants.product_id', '=', 'products.id')
             ->join('supplier_offers', function ($join): void {
@@ -365,7 +375,6 @@ class OfferProcessor
             $updates[(int) $row->product_id] = (float) $row->cost;
         }
 
-        // 2. Productos SIN ganador (todo stock=0): usa la oferta más barata como fallback
         $coveredIds = array_keys($updates);
         $uncoveredIds = array_values(array_diff($productIds, $coveredIds));
 
@@ -384,16 +393,12 @@ class OfferProcessor
             }
         }
 
-        // Actualiza precios de producto
         foreach ($updates as $productId => $cost) {
             DB::table('products')
                 ->where('id', $productId)
                 ->update(['price' => $this->salePriceCalculator->calculate($cost)]);
         }
 
-        // Actualiza calculated_price de todas las variantes con ofertas.
-        // Prioridad: coste ganador (is_winner=true); fallback al mínimo coste disponible
-        // para variantes sin ganador (todo stock=0).
         $variantRows = DB::table('variants')
             ->join('supplier_offers', 'supplier_offers.variant_id', '=', 'variants.id')
             ->whereIn('variants.product_id', array_keys($updates))

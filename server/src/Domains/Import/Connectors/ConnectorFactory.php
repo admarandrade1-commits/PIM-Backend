@@ -18,6 +18,7 @@ class ConnectorFactory
         'ocioglobal'  => OcioGlobalConnector::class,
         'inforpor'    => InforporConnector::class,
         'desyman'     => DesymanConnector::class,
+        'b2b'         => B2BConnector::class,
     ];
 
     public function make(string $supplierCode): ConnectorInterface
